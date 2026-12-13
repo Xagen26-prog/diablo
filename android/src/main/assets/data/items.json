@@ -204,15 +204,15 @@
       "id": "crit",
       "name": "Шанс критического удара",
       "stat": "CRIT_CHANCE",
-      "minPerLevel": 0.12,
-      "maxPerLevel": 0.32
+      "minPerLevel": 0.6,
+      "maxPerLevel": 1.4
     },
     {
       "id": "attack_speed",
       "name": "Скорость атаки",
       "stat": "ATTACK_SPEED",
-      "minPerLevel": 0.12,
-      "maxPerLevel": 0.28
+      "minPerLevel": 0.4,
+      "maxPerLevel": 0.9
     },
     {
       "id": "armor",
