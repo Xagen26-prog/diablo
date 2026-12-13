@@ -333,5 +333,11 @@
     "rare": 90,
     "legendary": 10
   },
-  "itemLevelScale": 0.075
+  "itemLevelScale": 0.075,
+  "crafting": {
+    "upgradeCostPerLevel": 35,
+    "reforgeCostPerLevel": 50,
+    "maxUpgradeLevel": 5,
+    "merchantStockCount": 8
+  }
 }
