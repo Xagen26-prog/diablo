@@ -58,6 +58,8 @@ class LootSystem(private val generator:ItemGenerator,seed:Long=System.nanoTime()
         val item=rarity?.let { generator.generate(level,it) }
         if(item!=null||gold>0||potion) drops.add(pool.obtain().also { it.init(x,y,item,gold,potion) })
     }
+    fun spawnItem(item:ItemInstance,x:Float,y:Float) { drops.add(pool.obtain().also { it.init(x,y,item,0,false) }) }
+    fun spawnGold(amount:Int,x:Float,y:Float) { if(amount>0) drops.add(pool.obtain().also { it.init(x,y,null,amount,false) }) }
     fun update(dt:Float) {
         val iterator=drops.iterator()
         while(iterator.hasNext()) { val d=iterator.next(); d.life+=dt; d.bobPhase+=dt*3f }
