@@ -28,7 +28,7 @@ object StatsCalculator {
             (base.baseDamage+weapon)*(1f+mainStat*.01f),
             armor,base.critChance+sum(StatType.CRIT_CHANCE)/100f,
             base.attackSpeed+sum(StatType.ATTACK_SPEED)/100f,
-            sum(StatType.FIRE_RES),sum(StatType.COLD_RES),sum(StatType.LIGHTNING_RES),
-            sum(StatType.POISON_RES),sum(StatType.LIFE_ON_HIT))
+            sum(StatType.FIRE_RESIST),sum(StatType.COLD_RESIST),sum(StatType.LIGHTNING_RESIST),
+            sum(StatType.POISON_RESIST),sum(StatType.LIFE_ON_HIT))
     }
 }
