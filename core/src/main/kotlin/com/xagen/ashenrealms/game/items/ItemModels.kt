@@ -41,7 +41,9 @@ data class ItemInstance(
 data class ItemRollConfig(
     val bases:List<BaseItemDefinition>,
     val affixes:List<AffixDefinition>,
-    val legendary:List<LegendaryDefinition>
+    val legendary:List<LegendaryDefinition>,
+    val rarityWeights:Map<Rarity,Int> = mapOf(Rarity.NORMAL to 650,Rarity.MAGIC to 250,Rarity.RARE to 90,Rarity.LEGENDARY to 10),
+    val itemLevelScale:Float = .075f
 )
 data class LegendaryDefinition(
     val id:String, val baseId:String, val name:String, val minLevel:Int,
