@@ -6,7 +6,8 @@
     "legendary": 0.002,
     "goldMin": 2,
     "goldMax": 8,
-    "potion": 0.06
+    "potion": 0.06,
+    "goldChance": 0.72
   },
   "elite": {
     "normal": 0.35,
@@ -15,7 +16,8 @@
     "legendary": 0.05,
     "goldMin": 15,
     "goldMax": 35,
-    "potion": 0.18
+    "potion": 0.18,
+    "goldChance": 0.95
   },
   "chest": {
     "normal": 0.1,
@@ -24,6 +26,7 @@
     "legendary": 0.1,
     "goldMin": 20,
     "goldMax": 60,
-    "potion": 0.12
+    "potion": 0.12,
+    "goldChance": 1
   }
 }
