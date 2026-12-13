@@ -27,7 +27,7 @@ data class ItemAffix(val id:String, val name:String, val stat:StatType, val valu
 data class ItemInstance(
     val instanceId:Long, val baseId:String, val name:String, val type:ItemType,
     val rarity:Rarity, val itemLevel:Int, val width:Int, val height:Int,
-    val baseDamage:Float, val baseArmor:Float, val affixes:List<ItemAffix>,
+    val baseDamage:Float, val baseArmor:Float, var affixes:List<ItemAffix>,
     val legendaryEffect:UniqueEffect = UniqueEffect.NONE, var upgradeLevel:Int = 0
 ) {
     fun total(stat:StatType):Float = affixes.filter { it.stat==stat }.sumOf { it.value.toDouble() }.toFloat()
