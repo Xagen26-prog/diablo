@@ -564,6 +564,128 @@ class AshenRealmsGame : ApplicationAdapter() {
         batch.end()
     }
 
+
+    private fun processTownTap() {
+        val w=Gdx.graphics.width.toFloat()
+        val h=Gdx.graphics.height.toFloat()
+        val x=Gdx.input.x.toFloat()
+        val y=h-Gdx.input.y
+        if(y<h*.22f && x<w*.28f) { townPanel=TownPanel.HUB; selectedShopItemId=null; selectedSmithItemId=null; return }
+        when(townPanel) {
+            TownPanel.HUB -> {
+                if(y in (h*.32f)..(h*.72f)) {
+                    if(x<w*.5f) { townPanel=TownPanel.MERCHANT; selectedShopItemId=null }
+                    else { townPanel=TownPanel.BLACKSMITH; selectedSmithItemId=null }
+                } else if(y<h*.22f) townOpen=false
+            }
+            TownPanel.MERCHANT -> {
+                if(y<h*.22f && x>w*.30f) {
+                    val id=selectedShopItemId
+                    if(id!=null) {
+                        val bought=merchant.buy(id,gold)
+                        val item=bought.first
+                        if(item!=null) {
+                            gold=bought.second
+                            if(!inventory.add(item)) lootSystem.spawnItem(item,world.player.pos.x,world.player.pos.y)
+                            selectedShopItemId=null
+                        }
+                    }
+                } else {
+                    val index=((h*.79f-y)/(h*.075f)).toInt()
+                    selectedShopItemId=merchant.stock().getOrNull(index)?.instanceId
+                }
+            }
+            TownPanel.BLACKSMITH -> {
+                if(y<h*.22f && x<w*.28f) { townPanel=TownPanel.HUB; return }
+                if(y<h*.22f) {
+                    val item=selectedSmithItemId?.let { inventory.get(it) }
+                    if(item!=null && x<w*.63f) {
+                        val newGold=blacksmith.upgrade(item,gold)
+                        if(newGold!=null) { gold=newGold; heroStats=StatsCalculator.calculate(baseStats,equipment) }
+                    } else if(item!=null && x>=w*.63f && item.affixes.isNotEmpty()) {
+                        val newAffix=itemGenerator.rerollAffix(item,0)
+                        if(newAffix!=null) {
+                            val newGold=blacksmith.reforge(item,0,newAffix,gold)
+                            if(newGold!=null) { gold=newGold; heroStats=StatsCalculator.calculate(baseStats,equipment) }
+                        }
+                    }
+                } else {
+                    val index=((h*.79f-y)/(h*.075f)).toInt()
+                    selectedSmithItemId=inventory.items().getOrNull(index)?.instanceId
+                }
+            }
+        }
+    }
+
+    private fun drawTownOverlay() {
+        val w=Gdx.graphics.width.toFloat()
+        val h=Gdx.graphics.height.toFloat()
+        val hud=OrthographicCamera()
+        hud.setToOrtho(false,w,h)
+        shapes.projectionMatrix=hud.combined
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color=Color(.035f,.055f,.045f,.97f)
+        shapes.rect(w*.025f,h*.12f,w*.95f,h*.78f)
+        shapes.color=Color(.22f,.16f,.10f,1f)
+        shapes.rect(w*.08f,h*.28f,w*.84f,h*.08f)
+        if(townPanel==TownPanel.HUB) {
+            shapes.color=Color(.48f,.32f,.16f,1f); shapes.rect(w*.17f,h*.46f,w*.18f,h*.18f)
+            shapes.color=Color(.30f,.34f,.42f,1f); shapes.rect(w*.65f,h*.46f,w*.18f,h*.18f)
+            shapes.color=Color(.85f,.68f,.45f,1f); shapes.circle(w*.26f,h*.67f,w*.035f)
+            shapes.color=Color(.78f,.82f,.90f,1f); shapes.circle(w*.74f,h*.67f,w*.035f)
+        }
+        shapes.end()
+        batch.projectionMatrix=hud.combined
+        batch.begin()
+        font.color=Color.WHITE
+        font.data.setScale(1.15f)
+        val heading=when(townPanel) {
+            TownPanel.HUB -> "ТИХАЯ ПРИСТАНЬ"
+            TownPanel.MERCHANT -> "ТОРГОВЕЦ"
+            TownPanel.BLACKSMITH -> "КУЗНЕЦ"
+        }
+        font.draw(batch,heading,w*.08f,h*.85f)
+        font.data.setScale(.78f)
+        font.draw(batch,"Золото: $gold",w*.70f,h*.85f)
+        when(townPanel) {
+            TownPanel.HUB -> {
+                font.draw(batch,"ТОРГОВЕЦ",w*.18f,h*.40f)
+                font.draw(batch,"КУЗНЕЦ",w*.68f,h*.40f)
+                font.draw(batch,"Коснись NPC, чтобы открыть услуги",w*.18f,h*.22f)
+            }
+            TownPanel.MERCHANT -> {
+                merchant.stock().forEachIndexed { index,item ->
+                    val color=when(item.rarity) {
+                        Rarity.NORMAL -> Color.LIGHT_GRAY
+                        Rarity.MAGIC -> Color(0.35f,.62f,1f,1f)
+                        Rarity.RARE -> Color.GOLD
+                        Rarity.LEGENDARY -> Color.ORANGE
+                    }
+                    font.color=if(selectedShopItemId==item.instanceId) Color.GREEN else color
+                    font.draw(batch,"${index+1}. ${item.displayName()}  Ур.${item.itemLevel}  ${merchant.price(item)} зол.",w*.09f,h*(.79f-index*.075f))
+                }
+                font.color=Color.WHITE
+                font.draw(batch,"НАЗАД",w*.08f,h*.16f)
+                font.draw(batch,"ВЫБРАТЬ И КУПИТЬ",w*.48f,h*.16f)
+            }
+            TownPanel.BLACKSMITH -> {
+                inventory.items().forEachIndexed { index,item ->
+                    font.color=if(selectedSmithItemId==item.instanceId) Color.GREEN else Color.WHITE
+                    font.draw(batch,"${index+1}. ${item.displayName()}  +${item.upgradeLevel}",w*.09f,h*(.79f-index*.075f))
+                }
+                font.color=Color.WHITE
+                val selected=selectedSmithItemId?.let { inventory.get(it) }
+                if(selected!=null) font.draw(batch,"Выбрано: ${selected.displayName()}  аффиксов: ${selected.affixes.size}",w*.08f,h*.25f)
+                font.draw(batch,"НАЗАД",w*.06f,h*.16f)
+                font.draw(batch,"УЛУЧШИТЬ",w*.38f,h*.16f)
+                font.draw(batch,"ПЕРЕКОВАТЬ",w*.68f,h*.16f)
+            }
+        }
+        font.data.setScale(1f)
+        font.color=Color.WHITE
+        batch.end()
+    }
+
     private fun drawActorSprites() {
         batch.projectionMatrix=camera.combined
         batch.begin()
