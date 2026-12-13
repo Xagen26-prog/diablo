@@ -20,9 +20,9 @@ object StatsCalculator {
         val dex=base.dexterity+sum(StatType.DEXTERITY)
         val intel=base.intelligence+sum(StatType.INTELLIGENCE)
         val vitality=base.vitality+sum(StatType.VITALITY)
-        val weapon=items.sumOf { it.baseDamage.toDouble() }.toFloat()+sum(StatType.WEAPON_DAMAGE)
-        val armor=base.baseArmor+items.sumOf { it.baseArmor.toDouble() }.toFloat()+sum(StatType.ARMOR)
-        val health=base.maxHealth+vitality*5f+sum(StatType.MAX_HEALTH)
+        val weapon=items.sumOf { (it.baseDamage*(1f+it.upgradeLevel*.15f)).toDouble() }.toFloat()+sum(StatType.WEAPON_DAMAGE)
+        val armor=base.baseArmor+items.sumOf { (it.baseArmor*(1f+it.upgradeLevel*.15f)).toDouble() }.toFloat()+sum(StatType.ARMOR)
+        val health=base.maxHealth+(vitality-base.vitality)*5f+sum(StatType.MAX_HEALTH)
         val mainStat=maxOf(strength,dex,intel)
         return HeroStats(strength,dex,intel,vitality,health,weapon,
             (base.baseDamage+weapon)*(1f+mainStat*.01f),
