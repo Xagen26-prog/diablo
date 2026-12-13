@@ -219,8 +219,14 @@ class AshenRealmsGame : ApplicationAdapter() {
         updateAi(dt); updateNumbers(dt)
         camera.position.x+=(p.pos.x-camera.position.x)*min(1f,dt*6f)
         camera.position.y+=(p.pos.y-camera.position.y)*min(1f,dt*6f)
-        camera.position.x=camera.position.x.coerceIn(camera.viewportWidth/2f,world.width-camera.viewportWidth/2f)
-        camera.position.y=camera.position.y.coerceIn(camera.viewportHeight/2f,world.height-camera.viewportHeight/2f)
+        // If the visible camera area is larger than the map (common on portrait phones),
+        // keep the camera centered instead of calling coerceIn() with an inverted range.
+        val halfW = camera.viewportWidth / 2f
+        val halfH = camera.viewportHeight / 2f
+        camera.position.x = if (camera.viewportWidth >= world.width) world.width / 2f
+            else camera.position.x.coerceIn(halfW, world.width - halfW)
+        camera.position.y = if (camera.viewportHeight >= world.height) world.height / 2f
+            else camera.position.y.coerceIn(halfH, world.height - halfH)
     }
     private fun basicAttack() {
         val p=world.player
