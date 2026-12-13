@@ -14,6 +14,8 @@ var level := 1
 var xp := 0
 var xp_to_next := 30
 var attack_cooldown := 0.0
+var auto_attack_timer := 0.0
+const AUTO_ATTACK_INTERVAL := 0.55
 var hit_flash := 0.0
 var joystick_touch := -1
 var joystick_center := Vector2(145, 1085)
@@ -22,6 +24,8 @@ var attack_touch := -1
 var enemies: Array[Dictionary] = []
 var drops: Array[Dictionary] = []
 var spawn_timer := 0.0
+var gold := 0
+var potions := 0
 var game_over := false
 var message := "Найди монстров и коснись кнопки атаки"
 
@@ -40,6 +44,10 @@ func _process(delta: float) -> void:
         return
 
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    auto_attack_timer -= delta
+    if auto_attack_timer <= 0.0:
+        _auto_attack()
+        auto_attack_timer = AUTO_ATTACK_INTERVAL
     hit_flash = maxf(0.0, hit_flash - delta)
     spawn_timer -= delta
 
@@ -53,8 +61,6 @@ func _process(delta: float) -> void:
 
     if move_vector.length() > 0.08:
         player_pos += move_vector.normalized() * PLAYER_SPEED * delta
-    player_pos.x = clampf(player_pos.x, 48.0, 672.0)
-    player_pos.y = clampf(player_pos.y, 150.0, 1160.0)
 
     for i in range(enemies.size() - 1, -1, -1):
         var enemy: Dictionary = enemies[i]
@@ -62,7 +68,8 @@ func _process(delta: float) -> void:
         var to_player := player_pos - pos
         var distance := to_player.length()
         if distance > 36.0:
-            pos += to_player.normalized() * ENEMY_SPEED * delta
+            var enemy_speed := float(enemy.get("speed", ENEMY_SPEED))
+            pos += to_player.normalized() * enemy_speed * delta
             enemy["pos"] = pos
         enemy["attack_timer"] = maxf(0.0, float(enemy["attack_timer"]) - delta)
         enemy["flash"] = maxf(0.0, float(enemy.get("flash", 0.0)) - delta)
@@ -79,7 +86,18 @@ func _process(delta: float) -> void:
     for i in range(drops.size() - 1, -1, -1):
         var drop: Dictionary = drops[i]
         if player_pos.distance_to(drop["pos"]) < 42.0:
-            xp += int(drop["xp"])
+            xp += int(drop.get("xp", 0))
+            match str(drop.get("kind", "xp")):
+                "potion":
+                    potions += 1
+                    hp = minf(max_hp, hp + 25.0)
+                    message = "Найдено зелье здоровья!"
+                "gold":
+                    gold += 5
+                    message = "Подобрано золото: +5"
+                "gem":
+                    gold += 15
+                    message = "Найден редкий самоцвет: +15 золота"
             drops.remove_at(i)
             if xp >= xp_to_next:
                 xp -= xp_to_next
@@ -90,9 +108,9 @@ func _process(delta: float) -> void:
                 message = "Уровень повышен! Теперь уровень %d" % level
 
     if spawn_timer <= 0.0 and enemies.size() < MAX_ENEMIES:
-        var edge_x := randf_range(70.0, 650.0)
-        var edge_y: float = [randf_range(190.0, 280.0), randf_range(1000.0, 1130.0)][randi() % 2]
-        _spawn_enemy(Vector2(edge_x, edge_y))
+        var edge_x := randf_range(-310.0, 310.0)
+        var edge_y := [-500.0, 500.0][randi() % 2]
+        _spawn_enemy(player_pos + Vector2(edge_x, edge_y))
         spawn_timer = 3.2
 
     queue_redraw()
@@ -147,6 +165,19 @@ func _update_joystick(pos: Vector2) -> void:
     joystick_knob = joystick_center + offset
     move_vector = offset / 76.0
 
+func _auto_attack() -> void:
+    if attack_cooldown > 0.0 or enemies.is_empty():
+        return
+    var closest := ATTACK_RANGE
+    var found := false
+    for enemy in enemies:
+        var distance := player_pos.distance_to(enemy["pos"])
+        if distance < closest:
+            closest = distance
+            found = true
+    if found:
+        _attack()
+
 func _attack() -> void:
     if attack_cooldown > 0.0:
         return
@@ -163,7 +194,9 @@ func _attack() -> void:
         enemy["hp"] = int(enemy["hp"]) - 25
         enemy["flash"] = 0.15
         if int(enemy["hp"]) <= 0:
-            drops.append({"pos": enemy["pos"], "xp": 10})
+            var loot_roll := randf()
+            var loot_kind := "gold" if loot_roll < 0.55 else ("potion" if loot_roll < 0.85 else "gem")
+            drops.append({"pos": enemy["pos"], "xp": 10, "kind": loot_kind})
             enemies.remove_at(best_index)
             message = "Монстр побеждён! Подбери сферу опыта."
         else:
@@ -173,10 +206,25 @@ func _attack() -> void:
         message = "Подойди ближе к монстру."
 
 func _spawn_enemy(pos: Vector2) -> void:
-    enemies.append({"pos": pos, "hp": 50, "max_hp": 50, "attack_timer": 0.5, "flash": 0.0})
+    var kind := randi() % 3
+    var enemy_name := "grunt"
+    var enemy_hp := 55
+    var enemy_speed := 76.0
+    if kind == 1:
+        enemy_name = "brute"
+        enemy_hp = 105
+        enemy_speed = 48.0
+    elif kind == 2:
+        enemy_name = "runner"
+        enemy_hp = 38
+        enemy_speed = 125.0
+    enemies.append({"pos": pos, "hp": enemy_hp, "max_hp": enemy_hp, "attack_timer": 0.5, "flash": 0.0, "kind": enemy_name, "speed": enemy_speed})
 
 func _restart() -> void:
     player_pos = Vector2(360, 650)
+    gold = 0
+    potions = 0
+    auto_attack_timer = 0.0
     hp = max_hp
     xp = 0
     level = 1
@@ -190,15 +238,22 @@ func _restart() -> void:
     _spawn_enemy(Vector2(190, 440))
 
 func _draw() -> void:
+    draw_set_transform(Vector2(360, 650) - player_pos)
     _draw_world()
     for drop in drops:
         var p: Vector2 = drop["pos"]
-        draw_circle(p, 13, Color(0.2, 0.85, 1.0, 0.22))
-        draw_circle(p, 7, Color(0.3, 0.9, 1.0))
-        draw_circle(p, 3, Color(0.85, 1.0, 1.0))
+        var loot_color := Color(0.95, 0.75, 0.18)
+        if str(drop.get("kind", "")) == "potion":
+            loot_color = Color(0.95, 0.18, 0.22)
+        elif str(drop.get("kind", "")) == "gem":
+            loot_color = Color(0.25, 0.85, 1.0)
+        draw_circle(p, 13, Color(loot_color.r, loot_color.g, loot_color.b, 0.22))
+        draw_circle(p, 7, loot_color)
+        draw_circle(p, 3, Color.WHITE)
     for enemy in enemies:
         _draw_enemy(enemy)
     _draw_player()
+    draw_set_transform(Vector2.ZERO)
     _draw_hud()
     _draw_controls()
     if game_over:
@@ -210,16 +265,15 @@ func _draw() -> void:
 func _draw_world() -> void:
     draw_rect(Rect2(Vector2.ZERO, VIEW_SIZE), Color(0.075, 0.085, 0.09))
     # Diamond floor tiles create a simple isometric arena.
-    for y in range(-2, 20):
-        for x in range(-2, 14):
-            var center := Vector2(360 + (x - y) * 48, 170 + (x + y) * 27)
+    for y in range(-1, 12):
+        for x in range(-1, 13):
+            var center := player_pos + Vector2(360 + (x - y) * 48, (x + y) * 27 - 320)
             var points := PackedVector2Array([
                 center + Vector2(48, 0), center + Vector2(0, 27),
                 center + Vector2(-48, 0), center + Vector2(0, -27)
             ])
             var shade := 0.10 + float((x + y) % 3) * 0.012
             draw_colored_polygon(points, Color(shade, shade + 0.015, shade + 0.012))
-            draw_polyline(points, Color(0.19, 0.20, 0.18, 0.45), 1.0, true)
     # Ruined pillars around the arena.
     for pillar in [Vector2(70, 300), Vector2(650, 310), Vector2(95, 900), Vector2(625, 940)]:
         draw_rect(Rect2(pillar + Vector2(-13, -38), Vector2(26, 48)), Color(0.20, 0.19, 0.18))
@@ -241,10 +295,32 @@ func _draw_player() -> void:
 func _draw_enemy(enemy: Dictionary) -> void:
     var p: Vector2 = enemy["pos"]
     _draw_ellipse(p + Vector2(0, 14), Vector2(25, 11), Color(0, 0, 0, 0.4))
-    var tint := Color(0.75, 0.20, 0.18) if float(enemy.get("flash", 0.0)) <= 0.0 else Color(1.0, 0.85, 0.35)
-    draw_circle(p + Vector2(0, -5), 22, tint)
-    draw_colored_polygon(PackedVector2Array([p + Vector2(-16, -18), p + Vector2(-23, -35), p + Vector2(-4, -23)]), Color(0.35, 0.12, 0.12))
-    draw_colored_polygon(PackedVector2Array([p + Vector2(16, -18), p + Vector2(23, -35), p + Vector2(4, -23)]), Color(0.35, 0.12, 0.12))
+    var kind := str(enemy.get("kind", "grunt"))
+    var tint := Color(0.75, 0.20, 0.18)
+    var body_radius := 22.0
+    if kind == "brute":
+        tint = Color(0.42, 0.30, 0.58)
+        body_radius = 29.0
+    elif kind == "runner":
+        tint = Color(0.20, 0.58, 0.34)
+        body_radius = 17.0
+    if float(enemy.get("flash", 0.0)) > 0.0:
+        tint = Color(1.0, 0.85, 0.35)
+    draw_circle(p + Vector2(0, -5), body_radius, tint)
+    if kind == "brute":
+        draw_rect(Rect2(p + Vector2(-23, -34), Vector2(46, 9)), Color(0.22, 0.16, 0.30))
+        draw_circle(p + Vector2(-10, -9), 4, Color(1.0, 0.3, 0.2))
+        draw_circle(p + Vector2(10, -9), 4, Color(1.0, 0.3, 0.2))
+    elif kind == "runner":
+        draw_colored_polygon(PackedVector2Array([p + Vector2(-12, -16), p + Vector2(-28, -29), p + Vector2(-5, -24)]), Color(0.12, 0.32, 0.20))
+        draw_colored_polygon(PackedVector2Array([p + Vector2(12, -16), p + Vector2(28, -29), p + Vector2(5, -24)]), Color(0.12, 0.32, 0.20))
+        draw_circle(p + Vector2(-6, -8), 3, Color(0.9, 1.0, 0.3))
+        draw_circle(p + Vector2(6, -8), 3, Color(0.9, 1.0, 0.3))
+    else:
+        draw_colored_polygon(PackedVector2Array([p + Vector2(-16, -18), p + Vector2(-23, -35), p + Vector2(-4, -23)]), Color(0.35, 0.12, 0.12))
+        draw_colored_polygon(PackedVector2Array([p + Vector2(16, -18), p + Vector2(23, -35), p + Vector2(4, -23)]), Color(0.35, 0.12, 0.12))
+        draw_circle(p + Vector2(-7, -8), 3, Color(1.0, 0.75, 0.2))
+        draw_circle(p + Vector2(7, -8), 3, Color(1.0, 0.75, 0.2))
     draw_circle(p + Vector2(-7, -8), 3, Color(1.0, 0.75, 0.2))
     draw_circle(p + Vector2(7, -8), 3, Color(1.0, 0.75, 0.2))
     draw_rect(Rect2(p + Vector2(-22, -42), Vector2(44, 5)), Color(0.12, 0.08, 0.08))
@@ -253,6 +329,7 @@ func _draw_enemy(enemy: Dictionary) -> void:
 func _draw_hud() -> void:
     draw_rect(Rect2(22, 24, 676, 116), Color(0.035, 0.035, 0.045, 0.88))
     _draw_text("DIABLO MOBILE  •  УРОВЕНЬ %d" % level, Vector2(42, 65), 27, Color(0.92, 0.78, 0.52))
+    _draw_text("ЗОЛОТО %d   ЗЕЛЬЯ %d   АВТОАТАКА: ВКЛ" % [gold, potions], Vector2(42, 155), 16, Color(0.95, 0.82, 0.48))
     draw_rect(Rect2(42, 83, 300, 18), Color(0.18, 0.07, 0.07))
     draw_rect(Rect2(42, 83, 300.0 * hp / max_hp, 18), Color(0.78, 0.12, 0.12))
     _draw_text("%d / %d HP" % [int(hp), int(max_hp)], Vector2(355, 100), 18, Color.WHITE)
