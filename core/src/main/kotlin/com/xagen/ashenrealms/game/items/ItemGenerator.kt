@@ -40,6 +40,14 @@ class ItemGenerator(private val config:ItemRollConfig, seed:Long = System.nanoTi
         return ItemInstance(ids.incrementAndGet(),base.id,base.name,base.type,chosenRarity,level,
             base.width,base.height,base.baseDamage*levelScale,base.baseArmor*levelScale,rolled)
     }
+    @Synchronized fun rerollAffix(item:ItemInstance,index:Int):ItemAffix? {
+        val old=item.affixes.getOrNull(index) ?: return null
+        val choices=config.affixes.filter { it.stat==old.stat && it.id!=old.id }.ifEmpty { config.affixes.filter { it.id!=old.id } }
+        val a=choices.randomOrNull(random) ?: return null
+        val low=a.minPerLevel*item.itemLevel*a.levelScale
+        val high=a.maxPerLevel*item.itemLevel*a.levelScale
+        return ItemAffix(a.id,a.name,a.stat,if(high<=low) low else low+random.nextFloat()*(high-low))
+    }
     private fun rollRarity():Rarity {
         val r=random.nextInt(1000)
         return when { r<650 -> Rarity.NORMAL; r<900 -> Rarity.MAGIC; r<990 -> Rarity.RARE; else -> Rarity.LEGENDARY }
