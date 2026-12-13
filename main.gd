@@ -41,8 +41,11 @@ var ui_font: Font
 func _ready() -> void:
     randomize()
     ui_font = ThemeDB.fallback_font
+    mode = "select"
     set_process(true)
     set_process_input(true)
+    queue_redraw()
+    call_deferred("queue_redraw")
 
 func _process(delta: float) -> void:
     if mode != "game" or game_over or inventory_open:
@@ -368,20 +371,20 @@ func _draw() -> void:
         draw_rect(Rect2(0, 0, 720, 1280), Color(0, 0, 0, 0.76))
         _draw_text("ПУТЕШЕСТВИЕ ОКОНЧЕНО", Vector2(360, 590), 34, Color(1.0, 0.55, 0.35), HORIZONTAL_ALIGNMENT_CENTER)
         draw_rect(Rect2(205, 680, 310, 100), Color(0.24, 0.19, 0.12))
-        _draw_text("ВЫБРАТЬ ГЕРОЯ", Vector2(360, 742), 27, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+        _draw_text("ВЫБРАТЬ Гfunc _draw_character_select() -> void:
+    # Keep the first screen deliberately simple and reliable on mobile GPUs.
+    draw_rect(Rect2(0, 0, 720, 1280), Color(0.035, 0.075, 0.055, 1.0))
+    draw_rect(Rect2(0, 0, 720, 300), Color(0.07, 0.14, 0.09, 1.0))
+    draw_circle(Vector2(360, 330), 115, Color(0.12, 0.25, 0.13, 1.0))
+    draw_circle(Vector2(360, 330), 82, Color(0.16, 0.31, 0.16, 1.0))
+    _draw_text("DIABLO MOBILE", Vector2(360, 145), 42, Color(0.95, 0.78, 0.42), HORIZONTAL_ALIGNMENT_CENTER)
+    _draw_text("ВЫБЕРИ ГЕРОЯ", Vector2(360, 440), 30, Color(0.9, 0.91, 0.78), HORIZONTAL_ALIGNMENT_CENTER)
+    _draw_class_card(Rect2(25, 510, 210, 470), "ВОИН", "Много здоровья\\nБлижний бой", "warrior")
+    _draw_class_card(Rect2(255, 510, 210, 470), "МАГ", "Магические атаки\\nБольшая дальность", "mage")
+    _draw_class_card(Rect2(485, 510, 210, 470), "ЛУЧНИК", "Быстрый герой\\nДальний бой", "archer")
+    _draw_text("Нажми на карточку героя", Vector2(360, 1080), 22, Color(0.95, 0.86, 0.63), HORIZONTAL_ALIGNMENT_CENTER)
 
-func _draw_character_select() -> void:
-    draw_rect(Rect2(0, 0, 720, 1280), Color(0.035, 0.075, 0.055))
-    for i in range(18):
-        var x := float((i * 137) % 720)
-        var y := float((i * 211) % 1280)
-        _draw_tree(Vector2(x, y), 0.8)
-    _draw_text("ХРОНИКИ ЗАБЫТОГО ЛЕСА", Vector2(360, 150), 35, Color(0.92, 0.82, 0.57), HORIZONTAL_ALIGNMENT_CENTER)
-    _draw_text("ВЫБЕРИ СВОЕГО ГЕРОЯ", Vector2(360, 220), 23, Color(0.82, 0.9, 0.78), HORIZONTAL_ALIGNMENT_CENTER)
-    _draw_class_card(Rect2(25, 490, 210, 500), "ВОИН", "Много здоровья\nМощный ближний бой", "warrior")
-    _draw_class_card(Rect2(255, 490, 210, 500), "МАГ", "Магические снаряды\nБольшая дальность", "mage")
-    _draw_class_card(Rect2(485, 490, 210, 500), "ЛУЧНИК", "Быстрый герой\nТочные дальние атаки", "archer")
-    _draw_text("Коснись карточки, чтобы начать", Vector2(360, 1080), 20, Color(0.9, 0.85, 0.68), HORIZONTAL_ALIGNMENT_CENTER)
+r2(360, 1080), 20, Color(0.9, 0.85, 0.68), HORIZONTAL_ALIGNMENT_CENTER)
 
 func _draw_class_card(rect: Rect2, heading: String, description: String, hero_class: String) -> void:
     draw_rect(rect, Color(0.07, 0.12, 0.09, 0.94))
