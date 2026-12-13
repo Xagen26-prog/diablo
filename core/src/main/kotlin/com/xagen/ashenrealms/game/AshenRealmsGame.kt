@@ -157,6 +157,7 @@ class AshenRealmsGame : ApplicationAdapter() {
     private var tiledMap:TiledMap?=null
     private var mapRenderer:OrthogonalTiledMapRenderer?=null
     private var areaCd=0f; private var dashCd=0f; private val dashDir=Vector2(1f,0f)
+    private var attackEffectTimer=0f; private var attackAngle=0f
     private var areaButton=Vector2(); private var dashButton=Vector2(); private var attackButton=Vector2()
     override fun create() {
         balance=Balance.load(); world=World()
@@ -204,6 +205,7 @@ class AshenRealmsGame : ApplicationAdapter() {
     private fun update(dt:Float) {
         val p=world.player
         p.attackTimer=(p.attackTimer-dt).coerceAtLeast(0f); p.invulnerable=(p.invulnerable-dt).coerceAtLeast(0f)
+        attackEffectTimer=(attackEffectTimer-dt).coerceAtLeast(0f)
         areaCd=(areaCd-dt).coerceAtLeast(0f); dashCd=(dashCd-dt).coerceAtLeast(0f)
         val dir=controls.vector()
         p.velocity.set(dir).scl(4.2f)
@@ -232,8 +234,13 @@ class AshenRealmsGame : ApplicationAdapter() {
         val p=world.player
         if(p.attackTimer>0f) return
         p.attackTimer=balance.attackCooldown; p.state=ActorState.ATTACK
-        world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<=balance.attackRange*balance.attackRange }
-            .minByOrNull { it.pos.dst2(p.pos) }?.let { hit(it,balance.attack,.12f) }
+        attackEffectTimer=.20f
+        val target=world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<=balance.attackRange*balance.attackRange }
+            .minByOrNull { it.pos.dst2(p.pos) }
+        if(target!=null) {
+            attackAngle=target.pos.cpy().sub(p.pos).angleDeg()
+            hit(target,balance.attack,.12f)
+        } else attackAngle=if(dashDir.isZero(.01f)) 0f else dashDir.angleDeg()
         p.rage=(p.rage+8f).coerceAtMost(p.maxRage)
     }
     private fun areaStrike():Boolean {
@@ -319,6 +326,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         world.enemies.forEach { if(it.alive) drawEnemy(it) }
         drawPlayer()
         shapes.end()
+        if(attackEffectTimer>0f) drawAttackEffect()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         world.enemies.filter { it.alive }.forEach { e ->
             shapes.color=Color(.08f,.02f,.02f,1f); shapes.rect(e.pos.x-.42f,e.pos.y+.62f,.84f,.10f)
@@ -328,10 +336,23 @@ class AshenRealmsGame : ApplicationAdapter() {
         batch.projectionMatrix=camera.combined; batch.begin()
         world.numbers.forEach { n ->
             font.color=if(n.critical) Color.GOLD else Color.WHITE
-            font.data.setScale(if(n.critical) .75f else .55f)
+            font.data.setScale(if(n.critical) .38f else .30f)
             font.draw(batch,if(n.critical) "${n.value}!" else n.value.toString(),n.pos.x,n.pos.y)
         }
         font.color=Color.WHITE; font.data.setScale(1f); batch.end()
+    }
+    private fun drawAttackEffect() {
+        val p=world.player
+        val progress=(attackEffectTimer/.20f).coerceIn(0f,1f)
+        val radius=.72f + (1f-progress)*.30f
+        val start=attackAngle-58f
+        shapes.projectionMatrix=camera.combined
+        shapes.begin(ShapeRenderer.ShapeType.Line)
+        shapes.color=Color(1f,.78f,.30f,progress)
+        shapes.arc(p.pos.x,p.pos.y+.12f,radius,start,116f,24)
+        shapes.color=Color(1f,.96f,.72f,progress)
+        shapes.arc(p.pos.x,p.pos.y+.12f,radius*.78f,start+8f,100f,20)
+        shapes.end()
     }
     private fun drawEnemy(e:Enemy) {
         shapes.color=Color(.04f,.04f,.04f,1f); shapes.ellipse(e.pos.x-.32f,e.pos.y-.18f,.64f,.30f)
@@ -359,19 +380,19 @@ class AshenRealmsGame : ApplicationAdapter() {
         val stick=h*.075f
         shapes.color=Color(.12f,.14f,.17f,.72f); shapes.circle(w*.18f,h*.18f,stick)
         shapes.color=Color(.58f,.62f,.66f,.78f); shapes.circle(w*.18f+controls.move.x*stick*.55f,h*.18f+controls.move.y*stick*.55f,stick*.34f)
-        button(w*.86f,h*.20f,h*.064f,Color(.72f,.13f,.12f,1f))
-        button(w*.70f,h*.36f,h*.047f,if(areaCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.7f,.39f,.08f,1f))
-        button(w*.87f,h*.43f,h*.047f,if(dashCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.12f,.42f,.7f,1f))
+        button(w*.86f,h*.20f,h*.047f,Color(.72f,.13f,.12f,1f))
+        button(w*.70f,h*.36f,h*.035f,if(areaCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.7f,.39f,.08f,1f))
+        button(w*.87f,h*.43f,h*.035f,if(dashCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.12f,.42f,.7f,1f))
         shapes.color=Color(.1f,.1f,.1f,.8f); shapes.rect(w-56f,h-52f,42f,38f)
         shapes.end()
         batch.projectionMatrix=hud.combined; batch.begin()
         font.color=Color.WHITE; font.data.setScale(1f)
-        font.draw(batch,"HP ${world.player.hp.toInt()} / ${world.player.maxHp.toInt()}",26f,h-31f)
-        font.draw(batch,"RAGE ${world.player.rage.toInt()}",26f,h-63f)
-        font.data.setScale(.7f)
-        font.draw(batch,"ATTACK",w*.80f,h*.11f)
-        font.draw(batch,"AREA",w*.66f,h*.29f)
-        font.draw(batch,"DASH",w*.83f,h*.36f)
+        font.draw(batch,"ЗДОРОВЬЕ ${world.player.hp.toInt()} / ${world.player.maxHp.toInt()}",26f,h-31f)
+        font.draw(batch,"ЯРОСТЬ ${world.player.rage.toInt()}",26f,h-63f)
+        font.data.setScale(.58f)
+        font.draw(batch,"АТАКА",w*.815f,h*.105f)
+        font.draw(batch,"ВИХРЬ",w*.665f,h*.285f)
+        font.draw(batch,"РЫВОК",w*.825f,h*.355f)
         font.draw(batch,"II",w-47f,h-27f)
         batch.end()
     }
@@ -385,7 +406,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         shapes.color=Color(0f,0f,0f,.68f); shapes.rect(0f,0f,Gdx.graphics.width.toFloat(),Gdx.graphics.height.toFloat())
         shapes.end()
         batch.projectionMatrix=cam.combined; batch.begin(); font.color=Color.WHITE; font.data.setScale(2f)
-        font.draw(batch,if(world.dead) "DEFEATED — TAP TO RESTART" else "PAUSED",Gdx.graphics.width*.18f,Gdx.graphics.height*.52f)
+        font.draw(batch,if(world.dead) "ПОРАЖЕНИЕ — НАЖМИТЕ ДЛЯ ПОВТОРА" else "ПАУЗА",Gdx.graphics.width*.12f,Gdx.graphics.height*.52f)
         font.data.setScale(1f); batch.end()
     }
     override fun resize(width:Int,height:Int) {
