@@ -237,6 +237,8 @@ class AshenRealmsGame : ApplicationAdapter() {
         p.attackTimer=(p.attackTimer-dt).coerceAtLeast(0f); p.invulnerable=(p.invulnerable-dt).coerceAtLeast(0f)
         lootSystem.update(dt); potionSystem.update(dt)
         if(controls.potionUse) { p.hp=potionSystem.use(p.hp,p.maxHp); controls.potionUse=false }
+        val nearbyGold=lootSystem.drops.filter { it.gold>0 && it.position.dst2(p.pos)<=1.35f*1.35f }
+        nearbyGold.forEach { d -> gold+=d.gold; lootSystem.drops.removeValue(d,true); lootSystem.release(d) }
         if(Gdx.input.justTouched()) tryPickupAtScreen(Gdx.input.x,Gdx.input.y)
         attackEffectTimer=(attackEffectTimer-dt).coerceAtLeast(0f)
         areaCd=(areaCd-dt).coerceAtLeast(0f); dashCd=(dashCd-dt).coerceAtLeast(0f)
@@ -310,8 +312,9 @@ class AshenRealmsGame : ApplicationAdapter() {
     private fun damagePlayer(damage:Float) {
         val p=world.player
         if(p.invulnerable>0f||p.hp<=0f) return
-        p.hp=max(0f,p.hp-damage); p.invulnerable=.4f
-        number(p.pos.x,p.pos.y+.8f,damage.toInt(),false)
+        val reduced=damage*100f/(100f+heroStats.armor.coerceAtLeast(0f))
+        p.hp=max(0f,p.hp-reduced); p.invulnerable=.4f
+        number(p.pos.x,p.pos.y+.8f,reduced.toInt(),false)
         if(p.hp<=0f) { p.state=ActorState.DEAD; world.dead=true }
     }
     private fun updateAi(dt:Float) {
