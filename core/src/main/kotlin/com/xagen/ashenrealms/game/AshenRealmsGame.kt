@@ -7,6 +7,7 @@ import com.badlogic.gdx.InputAdapter
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.BitmapFont
+import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.maps.objects.RectangleMapObject
@@ -154,6 +155,8 @@ class AshenRealmsGame : ApplicationAdapter() {
     private lateinit var controls:Controls; private lateinit var camera:OrthographicCamera
     private lateinit var shapes:ShapeRenderer; private lateinit var batch:SpriteBatch
     private lateinit var font:BitmapFont
+    private var warriorTexture:Texture?=null
+    private val enemyTextures=mutableMapOf<EnemyKind,Texture>()
     private var tiledMap:TiledMap?=null
     private var mapRenderer:OrthogonalTiledMapRenderer?=null
     private var areaCd=0f; private var dashCd=0f; private val dashDir=Vector2(1f,0f)
@@ -167,7 +170,15 @@ class AshenRealmsGame : ApplicationAdapter() {
         camera=OrthographicCamera(20f,20f*Gdx.graphics.height/Gdx.graphics.width)
         camera.position.set(world.player.pos.x,world.player.pos.y,0f)
         shapes=ShapeRenderer(); batch=SpriteBatch(); font=BitmapFont()
+        loadCharacterSprites()
         resize(Gdx.graphics.width,Gdx.graphics.height)
+    }
+    private fun loadCharacterSprites() {
+        fun load(path:String):Texture? = try { Texture(Gdx.files.internal(path)).also { it.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear) } } catch (_:Exception) { null }
+        warriorTexture=load("sprites/warrior.png")
+        load("sprites/orc.png")?.let { enemyTextures[EnemyKind.MELEE]=it }
+        load("sprites/necromancer.png")?.let { enemyTextures[EnemyKind.RANGED]=it }
+        load("sprites/wolf.png")?.let { enemyTextures[EnemyKind.FAST]=it }
     }
     private fun loadTiledCollision() {
         try {
@@ -323,9 +334,10 @@ class AshenRealmsGame : ApplicationAdapter() {
             shapes.color=Color(.24f,.18f,.12f,1f); shapes.rect(r.x,r.y,r.width,r.height)
             shapes.color=Color(.36f,.28f,.18f,1f); shapes.rect(r.x,r.y+r.height-.12f,r.width,.12f)
         }
-        world.enemies.forEach { if(it.alive) drawEnemy(it) }
-        drawPlayer()
+        world.enemies.forEach { if(it.alive) { shapes.color=Color(.04f,.04f,.04f,.72f); shapes.ellipse(it.pos.x-.42f,it.pos.y-.20f,.84f,.30f) } }
+        shapes.color=Color(.04f,.04f,.04f,.78f); shapes.ellipse(world.player.pos.x-.43f,world.player.pos.y-.20f,.86f,.32f)
         shapes.end()
+        drawActorSprites()
         if(attackEffectTimer>0f) drawAttackEffect()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         world.enemies.filter { it.alive }.forEach { e ->
@@ -340,6 +352,27 @@ class AshenRealmsGame : ApplicationAdapter() {
             font.draw(batch,if(n.critical) "${n.value}!" else n.value.toString(),n.pos.x,n.pos.y)
         }
         font.color=Color.WHITE; font.data.setScale(1f); batch.end()
+    }
+    private fun drawActorSprites() {
+        batch.projectionMatrix=camera.combined
+        batch.begin()
+        world.enemies.forEach { e ->
+            if(e.alive) {
+                val texture=enemyTextures[e.kind]
+                if(texture!=null) {
+                    val size=when(e.kind) { EnemyKind.MELEE -> 1.55f; EnemyKind.RANGED -> 1.48f; EnemyKind.FAST -> 1.38f }
+                    batch.draw(texture,e.pos.x-size/2f,e.pos.y-.28f,size,size*1.2f)
+                }
+            }
+        }
+        val p=world.player
+        val playerTexture=warriorTexture
+        if(playerTexture!=null) {
+            batch.color=if(p.invulnerable>0f) Color(.65f,.82f,1f,1f) else Color.WHITE
+            batch.draw(playerTexture,p.pos.x-.78f,p.pos.y-.34f,1.56f,1.88f)
+            batch.color=Color.WHITE
+        }
+        batch.end()
     }
     private fun drawAttackEffect() {
         val p=world.player
@@ -414,5 +447,5 @@ class AshenRealmsGame : ApplicationAdapter() {
         if(::camera.isInitialized) { camera.viewportWidth=20f; camera.viewportHeight=20f*height/width; camera.update() }
         if(::controls.isInitialized) controls.resize(width,height)
     }
-    override fun dispose() { if(::shapes.isInitialized) shapes.dispose(); if(::batch.isInitialized) batch.dispose(); if(::font.isInitialized) font.dispose(); mapRenderer?.dispose(); tiledMap?.dispose() }
+    override fun dispose() { if(::shapes.isInitialized) shapes.dispose(); if(::batch.isInitialized) batch.dispose(); if(::font.isInitialized) font.dispose(); warriorTexture?.dispose(); enemyTextures.values.forEach { it.dispose() }; mapRenderer?.dispose(); tiledMap?.dispose() }
 }
