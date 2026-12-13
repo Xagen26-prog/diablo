@@ -1,0 +1,10 @@
+{
+  "player":{"hp":100,"maxRage":100},
+  "combat":{"attackDamage":18,"attackRange":1.45,"attackCooldown":0.42},
+  "skills":{"areaDamage":34,"areaRadius":2.4,"dashDistance":3.2,"dashCooldown":4.5,"rageCost":25},
+  "enemies":{
+    "melee":{"hp":42,"speed":1.45,"damage":7,"range":1.1,"cooldown":1.15},
+    "ranged":{"hp":30,"speed":1.0,"damage":6,"range":5.2,"cooldown":1.8},
+    "fast":{"hp":25,"speed":2.5,"damage":5,"range":0.95,"cooldown":0.85}
+  }
+}

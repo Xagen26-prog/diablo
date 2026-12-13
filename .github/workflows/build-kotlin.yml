@@ -1,42 +1,32 @@
-name: Build Kotlin game (Android + Windows)
+name: Build Ashen Realms APK and Windows
 on:
   push:
     branches: [kotlin-libgdx]
   workflow_dispatch:
 jobs:
   android:
-    name: Android APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle :android:assembleDebug --no-daemon
+        with: { gradle-version: '8.9' }
+      - run: gradle :android:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Diablo-Android-APK
+          name: Ashen-Realms-APK
           path: android/build/outputs/apk/debug/*.apk
   windows:
-    name: Windows desktop build
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Build desktop application
-        run: gradle :lwjgl3:installDist --no-daemon
+        with: { gradle-version: '8.9' }
+      - run: gradle :lwjgl3:installDist --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: Diablo-Windows
+          name: Ashen-Realms-Windows
           path: lwjgl3/build/install/lwjgl3/**
