@@ -18,7 +18,7 @@ class ItemGenerator(private val config:ItemRollConfig, seed:Long = System.nanoTi
                 val base=config.bases.firstOrNull { it.id==legendary.baseId } ?: return null
                 return ItemInstance(ids.incrementAndGet(),base.id,legendary.name,base.type,Rarity.LEGENDARY,
                     level,base.width,base.height,base.baseDamage+legendary.damageBonus*level/10f,
-                    base.baseArmor+legendary.armorBonus*level/10f,emptyList(),legendary.effect)
+                    base.baseArmor+legendary.armorBonus*level/10f,emptyList(),legendary.effect,0,legendary.description)
             }
         }
         val bases=config.bases.filter { it.minLevel<=level }
