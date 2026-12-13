@@ -568,6 +568,9 @@ class AshenRealmsGame : ApplicationAdapter() {
         font.data.setScale(1.05f)
         font.draw(batch,"ИНВЕНТАРЬ 10×6",w*.06f,h*.86f)
         font.draw(batch,"Золото: $gold   Зелья: ${potionSystem.count}",w*.53f,h*.86f)
+        font.data.setScale(.58f)
+        font.draw(batch,if(hideWhiteLoot) "Белые: СКРЫТЫ" else "Белые: ВИДНЫ",w*.06f,h*.81f)
+        font.draw(batch,if(hideBlueLoot) "Синие: СКРЫТЫ" else "Синие: ВИДНЫ",w*.27f,h*.81f)
         font.data.setScale(.62f)
         font.draw(batch,"ЭКИПИРОВКА",w*.77f,h*.78f)
         EquipmentSlot.values().forEachIndexed { index,slot ->
