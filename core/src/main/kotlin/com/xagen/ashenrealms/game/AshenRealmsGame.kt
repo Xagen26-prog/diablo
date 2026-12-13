@@ -512,7 +512,7 @@ class AshenRealmsGame : ApplicationAdapter() {
     private fun drawWorld() {
         shapes.projectionMatrix=camera.combined
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.color=Color(.10f,.19f,.11f,1f); shapes.rect(0f,0f,world.width,world.height)
+        shapes.color=Color(.16f,.29f,.12f,1f); shapes.rect(0f,0f,world.width,world.height)
         shapes.end()
         val atlasReady=drawForestAtlasGround()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
