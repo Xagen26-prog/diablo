@@ -471,12 +471,15 @@ class AshenRealmsGame : ApplicationAdapter() {
         batch.projectionMatrix=camera.combined
         batch.color=Color.WHITE
         batch.begin()
-        val random=Random(8412)
+        // Use only the lush green grass tile. The other cells in this atlas
+        // are autumn leaves and a dirt path, not interchangeable grass variants.
+        // Slight overlap hides transparent margins so the dark base cannot show
+        // through as large gaps between patches.
         var y=0f
         while(y<world.height) {
             var x=0f
             while(x<world.width) {
-                batch.draw(cells[0][random.nextInt(4)],x,y,8.2f,8.2f)
+                batch.draw(cells[0][0],x,y,8.6f,8.6f)
                 x+=8f
             }
             y+=8f
