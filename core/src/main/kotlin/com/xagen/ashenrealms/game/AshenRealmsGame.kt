@@ -403,7 +403,7 @@ class AshenRealmsGame : ApplicationAdapter() {
     private fun drawLootDrops() {
         shapes.projectionMatrix=camera.combined
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        lootSystem.drops.forEach { d ->
+        lootSystem.drops.filter { d -> !(hideWhiteLoot && d.item?.rarity==Rarity.NORMAL) && !(hideBlueLoot && d.item?.rarity==Rarity.MAGIC) }.forEach { d ->
             val color=when(d.item?.rarity) {
                 Rarity.MAGIC -> Color(0.25f,0.52f,1f,1f)
                 Rarity.RARE -> Color.GOLD
@@ -419,7 +419,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         shapes.end()
         batch.projectionMatrix=camera.combined
         batch.begin()
-        lootSystem.drops.forEach { d ->
+        lootSystem.drops.filter { d -> !(hideWhiteLoot && d.item?.rarity==Rarity.NORMAL) && !(hideBlueLoot && d.item?.rarity==Rarity.MAGIC) }.forEach { d ->
             val label=when {
                 d.item!=null -> d.item!!.displayName()
                 d.gold>0 -> "\${d.gold} золота"
@@ -459,6 +459,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         val h=Gdx.graphics.height.toFloat()
         val x=Gdx.input.x.toFloat()
         val y=h-Gdx.input.y
+        if(y>h*.80f) { if(x<w*.22f) hideWhiteLoot=!hideWhiteLoot else if(x<w*.42f) hideBlueLoot=!hideBlueLoot; return }
         if(y<h*.20f) {
             val item=selectedItemId?.let { inventory.get(it) }
             when {
