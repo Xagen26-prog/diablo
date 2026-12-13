@@ -115,6 +115,7 @@ private class Controls : InputAdapter() {
         if(k==Input.Keys.ESCAPE) pause=true
         if(k==Input.Keys.I) inventoryToggle=true
         if(k==Input.Keys.H) potionUse=true
+        if(k==Input.Keys.T) townToggle=true
         return false
     }
     override fun keyUp(k:Int):Boolean {
@@ -126,7 +127,7 @@ private class Controls : InputAdapter() {
     override fun touchDown(x:Int,y:Int,p:Int,b:Int):Boolean {
         val sy=h-y
         if(sy>h*.90f) {
-            when { x>w*.86f -> pause=true; x>w*.69f -> inventoryToggle=true; x>w*.51f -> potionUse=true }
+            when { x>w*.86f -> pause=true; x>w*.69f -> inventoryToggle=true; x>w*.51f -> potionUse=true; x>w*.33f -> townToggle=true }
             return true
         }
         if(x<w*.48f && sy<h*.48f && stick==-1) { stick=p; origin.set(x.toFloat(),sy); updateStick(x.toFloat(),sy); return true }
@@ -174,11 +175,18 @@ class AshenRealmsGame : ApplicationAdapter() {
     private var gold=0
     private var inventoryOpen=false
     private var selectedItemId:Long?=null
+    private lateinit var merchant:Merchant
+    private val blacksmith=Blacksmith()
+    private var townOpen=false
+    private var townPanel=TownPanel.HUB
+    private var selectedShopItemId:Long?=null
+    private var selectedSmithItemId:Long?=null
     private var areaButton=Vector2(); private var dashButton=Vector2(); private var attackButton=Vector2()
     override fun create() {
         balance=Balance.load(); world=World()
         itemGenerator=ItemGenerator(ItemDataLoader.load(),20261213L)
         lootSystem=LootSystem(itemGenerator,20261214L)
+        merchant=Merchant(itemGenerator)
         heroStats=StatsCalculator.calculate(baseStats,equipment)
         world.player.hp=balance.hp; world.player.maxHp=balance.hp; world.player.maxRage=balance.maxRage
         loadTiledCollision(); spawnEnemies()
@@ -223,13 +231,19 @@ class AshenRealmsGame : ApplicationAdapter() {
         val dt=min(Gdx.graphics.deltaTime,1f/30f)
         if(controls.pause) { world.paused=!world.paused; controls.pause=false }
         if(world.dead && (Gdx.input.justTouched()||controls.attack)) { world.reset(); areaCd=0f; dashCd=0f; spawnEnemies() }
-        if(controls.inventoryToggle) { inventoryOpen=!inventoryOpen; controls.inventoryToggle=false }
+        if(controls.inventoryToggle) { inventoryOpen=!inventoryOpen; townOpen=false; controls.inventoryToggle=false }
+        if(controls.townToggle) {
+            townOpen=!townOpen; inventoryOpen=false; controls.townToggle=false
+            if(townOpen) { townPanel=TownPanel.HUB; merchant.refresh(1) }
+        }
         if(!world.paused&&!world.dead&&!inventoryOpen) update(dt)
         if(inventoryOpen && Gdx.input.justTouched()) processInventoryTap()
+        if(townOpen && Gdx.input.justTouched()) processTownTap()
         ScreenUtils.clear(.035f,.055f,.045f,1f)
         camera.update(); drawWorld()
         drawHud()
         if(inventoryOpen) drawInventoryOverlay()
+        if(townOpen) drawTownOverlay()
         if(world.paused||world.dead) drawOverlay()
     }
     private fun update(dt:Float) {
@@ -623,6 +637,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         shapes.color=Color(.1f,.1f,.1f,.8f); shapes.rect(w-56f,h-52f,42f,38f)
         shapes.color=Color(.12f,.25f,.16f,.95f); shapes.rect(w*.70f,h-52f,42f,38f)
         shapes.color=Color(.22f,.16f,.07f,.95f); shapes.rect(w*.52f,h-52f,42f,38f)
+        shapes.color=Color(.18f,.18f,.30f,.95f); shapes.rect(w*.34f,h-52f,42f,38f)
         shapes.end()
         batch.projectionMatrix=hud.combined; batch.begin()
         font.color=Color.WHITE; font.data.setScale(1f)
@@ -635,6 +650,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         font.draw(batch,"II",w-47f,h-27f)
         font.draw(batch,"СУМКА",w*.695f,h-27f)
         font.draw(batch,"ЗЕЛЬЕ",w*.515f,h-27f)
+        font.draw(batch,"ГОРОД",w*.335f,h-27f)
         batch.end()
     }
     private fun button(x:Float,y:Float,r:Float,color:Color) {
