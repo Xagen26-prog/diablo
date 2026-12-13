@@ -23,6 +23,8 @@ class Merchant(private val generator:ItemGenerator) {
         return (rarity*item.itemLevel*12*(1+item.upgradeLevel*.5f)).toInt().coerceAtLeast(1)
     }
 }
+enum class TownPanel { HUB, MERCHANT, BLACKSMITH }
+
 class Blacksmith {
     fun upgrade(item:ItemInstance,gold:Int):Int? {
         val cost=(item.itemLevel*35*(item.upgradeLevel+1)).coerceAtLeast(1)
