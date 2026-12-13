@@ -223,6 +223,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         val dt=min(Gdx.graphics.deltaTime,1f/30f)
         if(controls.pause) { world.paused=!world.paused; controls.pause=false }
         if(world.dead && (Gdx.input.justTouched()||controls.attack)) { world.reset(); areaCd=0f; dashCd=0f; spawnEnemies() }
+        if(controls.inventoryToggle) { inventoryOpen=!inventoryOpen; controls.inventoryToggle=false }
         if(!world.paused&&!world.dead&&!inventoryOpen) update(dt)
         if(inventoryOpen && Gdx.input.justTouched()) processInventoryTap()
         ScreenUtils.clear(.035f,.055f,.045f,1f)
@@ -235,7 +236,6 @@ class AshenRealmsGame : ApplicationAdapter() {
         val p=world.player
         p.attackTimer=(p.attackTimer-dt).coerceAtLeast(0f); p.invulnerable=(p.invulnerable-dt).coerceAtLeast(0f)
         lootSystem.update(dt); potionSystem.update(dt)
-        if(controls.inventoryToggle) { inventoryOpen=!inventoryOpen; controls.inventoryToggle=false }
         if(controls.potionUse) { p.hp=potionSystem.use(p.hp,p.maxHp); controls.potionUse=false }
         if(Gdx.input.justTouched()) tryPickupAtScreen(Gdx.input.x,Gdx.input.y)
         attackEffectTimer=(attackEffectTimer-dt).coerceAtLeast(0f)
