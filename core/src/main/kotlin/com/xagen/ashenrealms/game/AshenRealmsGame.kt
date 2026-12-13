@@ -217,7 +217,7 @@ class AshenRealmsGame : ApplicationAdapter() {
     }
     private fun loadForestAtlas() {
         forestAtlas=try {
-            Texture(Gdx.files.internal("forest/forest_tiles.png")).also {
+            Texture(Gdx.files.internal("forest_tiles.png")).also {
                 it.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear)
             }
         } catch (_:Exception) { null }
