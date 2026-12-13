@@ -23,6 +23,8 @@ import com.badlogic.gdx.utils.JsonReader
 import kotlin.math.min
 import kotlin.math.max
 import kotlin.random.Random
+import com.xagen.ashenrealms.game.items.*
+import com.badlogic.gdx.math.Vector3
 
 private enum class EnemyKind { MELEE, RANGED, FAST }
 private enum class AiState { PATROL, CHASE, ATTACK }
@@ -111,6 +113,8 @@ private class Controls : InputAdapter() {
         if(k==Input.Keys.Q) area=true
         if(k==Input.Keys.E) dash=true
         if(k==Input.Keys.ESCAPE) pause=true
+        if(k==Input.Keys.I) inventoryToggle=true
+        if(k==Input.Keys.H) potionUse=true
         return false
     }
     override fun keyUp(k:Int):Boolean {
@@ -161,9 +165,22 @@ class AshenRealmsGame : ApplicationAdapter() {
     private var mapRenderer:OrthogonalTiledMapRenderer?=null
     private var areaCd=0f; private var dashCd=0f; private val dashDir=Vector2(1f,0f)
     private var attackEffectTimer=0f; private var attackAngle=0f
+    private lateinit var itemGenerator:ItemGenerator
+    private lateinit var lootSystem:LootSystem
+    private val inventory=InventoryGrid(10,6)
+    private val equipment=Equipment()
+    private val potionSystem=PotionSystem()
+    private val baseStats=HeroBaseStats()
+    private var heroStats=StatsCalculator.calculate(baseStats,equipment)
+    private var gold=0
+    private var inventoryOpen=false
+    private var selectedItemId:Long?=null
     private var areaButton=Vector2(); private var dashButton=Vector2(); private var attackButton=Vector2()
     override fun create() {
         balance=Balance.load(); world=World()
+        itemGenerator=ItemGenerator(ItemDataLoader.load(),20261213L)
+        lootSystem=LootSystem(itemGenerator,20261214L)
+        heroStats=StatsCalculator.calculate(baseStats,equipment)
         world.player.hp=balance.hp; world.player.maxHp=balance.hp; world.player.maxRage=balance.maxRage
         loadTiledCollision(); spawnEnemies()
         controls=Controls(); Gdx.input.inputProcessor=controls
@@ -207,15 +224,21 @@ class AshenRealmsGame : ApplicationAdapter() {
         val dt=min(Gdx.graphics.deltaTime,1f/30f)
         if(controls.pause) { world.paused=!world.paused; controls.pause=false }
         if(world.dead && (Gdx.input.justTouched()||controls.attack)) { world.reset(); areaCd=0f; dashCd=0f; spawnEnemies() }
-        if(!world.paused&&!world.dead) update(dt)
+        if(!world.paused&&!world.dead&&!inventoryOpen) update(dt)
+        if(inventoryOpen && Gdx.input.justTouched()) processInventoryTap()
         ScreenUtils.clear(.035f,.055f,.045f,1f)
         camera.update(); drawWorld()
         drawHud()
+        if(inventoryOpen) drawInventoryOverlay()
         if(world.paused||world.dead) drawOverlay()
     }
     private fun update(dt:Float) {
         val p=world.player
         p.attackTimer=(p.attackTimer-dt).coerceAtLeast(0f); p.invulnerable=(p.invulnerable-dt).coerceAtLeast(0f)
+        lootSystem.update(dt); potionSystem.update(dt)
+        if(controls.inventoryToggle) { inventoryOpen=!inventoryOpen; controls.inventoryToggle=false }
+        if(controls.potionUse) { p.hp=potionSystem.use(p.hp,p.maxHp); controls.potionUse=false }
+        if(Gdx.input.justTouched()) tryPickupAtScreen(Gdx.input.x,Gdx.input.y)
         attackEffectTimer=(attackEffectTimer-dt).coerceAtLeast(0f)
         areaCd=(areaCd-dt).coerceAtLeast(0f); dashCd=(dashCd-dt).coerceAtLeast(0f)
         val dir=controls.vector()
@@ -244,13 +267,13 @@ class AshenRealmsGame : ApplicationAdapter() {
     private fun basicAttack() {
         val p=world.player
         if(p.attackTimer>0f) return
-        p.attackTimer=balance.attackCooldown; p.state=ActorState.ATTACK
+        p.attackTimer=balance.attackCooldown/heroStats.attackSpeed.coerceAtLeast(.25f); p.state=ActorState.ATTACK
         attackEffectTimer=.20f
         val target=world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<=balance.attackRange*balance.attackRange }
             .minByOrNull { it.pos.dst2(p.pos) }
         if(target!=null) {
             attackAngle=target.pos.cpy().sub(p.pos).angleDeg()
-            hit(target,balance.attack,.12f)
+            hit(target,heroStats.damage,heroStats.critChance)
         } else attackAngle=if(dashDir.isZero(.01f)) 0f else dashDir.angleDeg()
         p.rage=(p.rage+8f).coerceAtMost(p.maxRage)
     }
@@ -259,7 +282,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         if(p.rage<balance.rageCost) return false
         p.rage-=balance.rageCost
         world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<=balance.areaRadius*balance.areaRadius }
-            .forEach { hit(it,balance.areaDamage,.16f) }
+            .forEach { hit(it,heroStats.damage*1.65f,heroStats.critChance) }
         p.state=ActorState.ATTACK
         return true
     }
@@ -271,7 +294,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         dest.x=dest.x.coerceIn(.6f,world.width-.6f); dest.y=dest.y.coerceIn(.6f,world.height-.6f)
         if(world.walls.none { it.contains(dest) }) p.pos.set(dest)
         p.invulnerable=.28f
-        world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<1.6f }.forEach { hit(it,balance.attack*.8f,.12f) }
+        world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<1.6f }.forEach { hit(it,heroStats.damage*.8f,heroStats.critChance) }
         return true
     }
     private fun hit(e:Enemy,base:Float,critChance:Float) {
@@ -279,7 +302,11 @@ class AshenRealmsGame : ApplicationAdapter() {
         val crit=Random.nextFloat()<critChance; val damage=base*(if(crit) 1.8f else 1f)
         e.hp=max(0f,e.hp-damage); number(e.pos.x,e.pos.y+.7f,damage.toInt(),crit)
         world.player.rage=(world.player.rage+(if(crit) 7f else 4f)).coerceAtMost(world.player.maxRage)
-        if(e.hp<=0f) { e.alive=false; world.enemyPool.free(e) }
+        world.player.hp=(world.player.hp+heroStats.lifeOnHit).coerceAtMost(world.player.maxHp)
+        if(e.hp<=0f) {
+            lootSystem.drop(LootSource.NORMAL_ENEMY,e.pos.x,e.pos.y,1)
+            e.alive=false; world.enemyPool.free(e)
+        }
     }
     private fun damagePlayer(damage:Float) {
         val p=world.player
