@@ -608,6 +608,7 @@ class AshenRealmsGame : ApplicationAdapter() {
             font.draw(batch,selected.displayName(),w*.06f,h*.25f)
             font.draw(batch,"Ур. ${selected.itemLevel}  Броня +${selected.baseArmor.toInt()}  Урон +${selected.baseDamage.toInt()}",w*.06f,h*.21f)
             font.draw(batch,selected.affixes.joinToString("  ") { "${it.name} +${"%.1f".format(it.value)}" },w*.06f,h*.17f)
+            if(selected.legendaryDescription.isNotEmpty()) font.draw(batch,selected.legendaryDescription,w*.06f,h*.10f)
             val slot=when(selected.type) {
                 ItemType.WEAPON -> EquipmentSlot.WEAPON
                 ItemType.HELMET -> EquipmentSlot.HELMET
@@ -628,6 +629,8 @@ class AshenRealmsGame : ApplicationAdapter() {
         }
         font.color=Color.WHITE
         font.draw(batch,"Урон: "+heroStats.damage.toInt()+"  Броня: "+heroStats.armor.toInt()+"  Крит: "+(heroStats.critChance*100).toInt()+"%",w*.75f,h*.22f)
+        font.data.setScale(.55f)
+        font.draw(batch,"Огонь "+heroStats.fireResistance.toInt()+"  Лёд "+heroStats.coldResistance.toInt()+"  Молния "+heroStats.lightningResistance.toInt()+"  Яд "+heroStats.poisonResistance.toInt(),w*.75f,h*.18f)
         font.data.setScale(.72f)
         font.draw(batch,"НАДЕТЬ",w*.08f,h*.145f)
         font.draw(batch,"ПРОДАТЬ",w*.43f,h*.145f)
@@ -643,7 +646,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         val h=Gdx.graphics.height.toFloat()
         val x=Gdx.input.x.toFloat()
         val y=h-Gdx.input.y
-        if(y<h*.22f && x<w*.28f) { townPanel=TownPanel.HUB; selectedShopItemId=null; selectedSmithItemId=null; return }
+        if(y<h*.22f && x<w*.28f && townPanel!=TownPanel.HUB) { townPanel=TownPanel.HUB; selectedShopItemId=null; selectedSmithItemId=null; return }
         when(townPanel) {
             TownPanel.HUB -> {
                 if(y in (h*.32f)..(h*.72f)) {
