@@ -432,6 +432,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         shapes.projectionMatrix=camera.combined
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         lootSystem.drops.filter { d -> !(hideWhiteLoot && d.item?.rarity==Rarity.NORMAL) && !(hideBlueLoot && d.item?.rarity==Rarity.MAGIC) }.forEach { d ->
+            val fall=(.55f-d.life*1.8f).coerceAtLeast(0f)
             val color=when(d.item?.rarity) {
                 Rarity.MAGIC -> Color(0.25f,0.52f,1f,1f)
                 Rarity.RARE -> Color.GOLD
@@ -441,8 +442,8 @@ class AshenRealmsGame : ApplicationAdapter() {
             shapes.color=Color(.02f,.02f,.02f,.65f)
             shapes.ellipse(d.position.x-.34f,d.position.y-.18f,.68f,.24f)
             shapes.color=color
-            shapes.rect(d.position.x-.055f,d.position.y+.10f,.11f,.85f)
-            shapes.circle(d.position.x,d.position.y+.94f+kotlin.math.sin(d.bobPhase)*.07f,.13f)
+            shapes.rect(d.position.x-.055f,d.position.y+.10f+fall,.11f,.85f)
+            shapes.circle(d.position.x,d.position.y+.94f+fall+kotlin.math.sin(d.bobPhase)*.07f,.13f)
         }
         shapes.end()
         batch.projectionMatrix=camera.combined
@@ -461,7 +462,7 @@ class AshenRealmsGame : ApplicationAdapter() {
                 else -> if(d.potion) Color.GREEN else Color.LIGHT_GRAY
             }
             font.data.setScale(.55f)
-            if(label.isNotEmpty()) font.draw(batch,label,d.position.x-.55f,d.position.y+1.25f)
+            if(label.isNotEmpty()) font.draw(batch,label,d.position.x-.55f,d.position.y+1.25f+(.55f-d.life*1.8f).coerceAtLeast(0f))
         }
         font.color=Color.WHITE
         font.data.setScale(1f)
