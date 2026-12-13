@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
+import com.badlogic.gdx.math.Vector3
 import kotlin.math.max
 import kotlin.math.min
 
@@ -99,9 +100,9 @@ class DiabloGame : ApplicationAdapter() {
     }
 
     private fun screenToWorld(x: Int, y: Int): Vector2 {
-        val v = Vector2(x.toFloat(), y.toFloat())
+        val v = Vector3(x.toFloat(), y.toFloat(), 0f)
         camera.unproject(v)
-        return v
+        return Vector2(v.x, v.y)
     }
 
     private fun drawSelection() {
