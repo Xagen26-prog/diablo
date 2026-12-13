@@ -240,7 +240,7 @@ class AshenRealmsGame : ApplicationAdapter() {
     override fun render() {
         val dt=min(Gdx.graphics.deltaTime,1f/30f)
         if(controls.pause) { world.paused=!world.paused; controls.pause=false }
-        if(world.dead && (Gdx.input.justTouched()||controls.attack)) { world.reset(); areaCd=0f; dashCd=0f; spawnEnemies() }
+        if(world.dead && (Gdx.input.justTouched()||controls.attack)) { world.reset(); areaCd=0f; dashCd=0f; chestOpened=false; lootSystem.clear(); spawnEnemies() }
         if(controls.inventoryToggle) { inventoryOpen=!inventoryOpen; townOpen=false; controls.inventoryToggle=false }
         if(controls.townToggle) {
             townOpen=!townOpen; inventoryOpen=false; controls.townToggle=false
@@ -397,6 +397,9 @@ class AshenRealmsGame : ApplicationAdapter() {
         }
         world.enemies.forEach { if(it.alive) { shapes.color=Color(.04f,.04f,.04f,.72f); shapes.ellipse(it.pos.x-.42f,it.pos.y-.20f,.84f,.30f) } }
         shapes.color=Color(.04f,.04f,.04f,.78f); shapes.ellipse(world.player.pos.x-.43f,world.player.pos.y-.20f,.86f,.32f)
+        shapes.color=if(chestOpened) Color(.22f,.16f,.10f,1f) else Color(.48f,.30f,.12f,1f)
+        shapes.rect(chestPosition.x-.48f,chestPosition.y-.30f,.96f,.60f)
+        shapes.color=Color.GOLD; shapes.rect(chestPosition.x-.06f,chestPosition.y-.08f,.12f,.18f)
         shapes.end()
         drawActorSprites()
         if(attackEffectTimer>0f) drawAttackEffect()
@@ -459,6 +462,11 @@ class AshenRealmsGame : ApplicationAdapter() {
     private fun tryPickupAtScreen(screenX:Int,screenY:Int) {
         val point=Vector3(screenX.toFloat(),screenY.toFloat(),0f)
         camera.unproject(point)
+        if(!chestOpened && point.dst2(Vector3(chestPosition.x,chestPosition.y,0f))<1.8f*1.8f) {
+            chestOpened=true
+            lootSystem.drop(LootSource.CHEST,chestPosition.x,chestPosition.y,1)
+            return
+        }
         val drop=lootSystem.pickupAt(point.x,point.y,1.35f) ?: return
         if(drop.gold>0) gold+=drop.gold
         if(drop.potion) potionSystem.add()
