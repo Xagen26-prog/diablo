@@ -224,28 +224,28 @@
     {
       "id": "fire_res",
       "name": "Сопротивление огню",
-      "stat": "FIRE_RES",
+      "stat": "FIRE_RESIST",
       "minPerLevel": 0.5,
       "maxPerLevel": 1.5
     },
     {
       "id": "cold_res",
       "name": "Сопротивление холоду",
-      "stat": "COLD_RES",
+      "stat": "COLD_RESIST",
       "minPerLevel": 0.5,
       "maxPerLevel": 1.5
     },
     {
       "id": "lightning_res",
       "name": "Сопротивление молнии",
-      "stat": "LIGHTNING_RES",
+      "stat": "LIGHTNING_RESIST",
       "minPerLevel": 0.5,
       "maxPerLevel": 1.5
     },
     {
       "id": "poison_res",
       "name": "Сопротивление яду",
-      "stat": "POISON_RES",
+      "stat": "POISON_RESIST",
       "minPerLevel": 0.5,
       "maxPerLevel": 1.5
     },
