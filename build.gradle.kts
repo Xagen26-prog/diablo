@@ -18,7 +18,7 @@ val generateRussianBitmapFont by tasks.registering {
     doLast {
         outputDir.mkdirs()
         val glyphs = ((32..126).map { it.toChar() } +
-            (0x0400..0x04FF).map { it.toChar() } + "Ёё№—↑↓×…•").distinct()
+            (0x0400..0x04FF).map { it.toChar() } + "Ёё№—↑↓×…•".map { it }).distinct()
         val cell = 64
         val columns = 16
         val rows = ceil(glyphs.size / columns.toDouble()).toInt()
