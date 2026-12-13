@@ -507,10 +507,12 @@ class AshenRealmsGame : ApplicationAdapter() {
     }
 
     private fun drawWorld() {
-        val atlasReady=drawForestAtlasGround()
         shapes.projectionMatrix=camera.combined
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color=Color(.10f,.19f,.11f,1f); shapes.rect(0f,0f,world.width,world.height)
+        shapes.end()
+        val atlasReady=drawForestAtlasGround()
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
         if(!atlasReady) {
             for(x in 0 until world.width.toInt()) for(y in 0 until world.height.toInt()) if((x+y)%2==0) {
                 shapes.color=Color(.12f,.22f,.13f,1f); shapes.rect(x.toFloat(),y.toFloat(),.98f,.98f)
