@@ -35,7 +35,7 @@ class Blacksmith {
         if(gold<cost||affixIndex !in item.affixes.indices) return null
         val changed=item.affixes.toMutableList()
         changed[affixIndex]=newAffix
-        // ItemInstance is immutable for affixes; return the cost and let caller replace the item instance.
+        item.affixes=changed
         return gold-cost
     }
 }
