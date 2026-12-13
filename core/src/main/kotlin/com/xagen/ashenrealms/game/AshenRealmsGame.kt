@@ -607,6 +607,7 @@ class AshenRealmsGame : ApplicationAdapter() {
                 } else if(y<h*.22f) townOpen=false
             }
             TownPanel.MERCHANT -> {
+                if(y>h*.80f && x>w*.70f) { merchant.refresh(1); selectedShopItemId=null; return }
                 if(y<h*.22f && x>w*.30f) {
                     val id=selectedShopItemId
                     if(id!=null) {
@@ -693,6 +694,7 @@ class AshenRealmsGame : ApplicationAdapter() {
                     font.draw(batch,"${index+1}. ${item.displayName()}  Ур.${item.itemLevel}  ${merchant.price(item)} зол.",w*.09f,h*(.79f-index*.075f))
                 }
                 font.color=Color.WHITE
+                font.draw(batch,"ОБНОВИТЬ",w*.72f,h*.81f)
                 font.draw(batch,"НАЗАД",w*.08f,h*.16f)
                 font.draw(batch,"ВЫБРАТЬ И КУПИТЬ",w*.48f,h*.16f)
             }
