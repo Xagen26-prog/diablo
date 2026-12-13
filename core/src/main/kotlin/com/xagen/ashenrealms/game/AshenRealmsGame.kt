@@ -373,6 +373,13 @@ class AshenRealmsGame : ApplicationAdapter() {
             batch.color=Color.WHITE
         }
         batch.end()
+        // Enemies without a dedicated texture keep a colored, readable fallback sprite.
+        shapes.projectionMatrix=camera.combined
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        world.enemies.forEach { e ->
+            if(e.alive && enemyTextures[e.kind]==null) drawEnemy(e)
+        }
+        shapes.end()
     }
     private fun drawAttackEffect() {
         val p=world.player
