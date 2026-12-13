@@ -167,9 +167,6 @@ class AshenRealmsGame : ApplicationAdapter() {
     private var skeletonTexture:Texture?=null
     private val forestTrees=mutableListOf<Vector2>()
     private val forestRocks=mutableListOf<Vector2>()
-    private var skeletonTexture:Texture?=null
-    private val forestTrees=mutableListOf<Vector2>()
-    private val forestRocks=mutableListOf<Vector2>()
     private val enemyTextures=mutableMapOf<EnemyKind,Texture>()
     private var tiledMap:TiledMap?=null
     private var mapRenderer:OrthogonalTiledMapRenderer?=null
