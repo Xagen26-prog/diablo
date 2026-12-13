@@ -36,7 +36,7 @@ private data class Balance(
     val attackRange: Float = 1.45f, val attackCooldown: Float = .42f,
     val areaDamage: Float = 34f, val areaRadius: Float = 2.4f,
     val dashDistance: Float = 3.2f, val dashCooldown: Float = 4.5f,
-    val rageCost: Float = 25f, val enemies: Map<EnemyKind, EnemyStats> = emptyMap()
+    val rageCost: Float = 25f, val enemies: Map<EnemyKind, EnemyStats> = emptyMap(), val potionCooldown:Float=12f, val potionHealFraction:Float=.35f
 ) {
     companion object {
         fun load(): Balance = try {
@@ -56,7 +56,7 @@ private data class Balance(
             Balance(n("player","hp",100f),n("player","maxRage",100f),n("combat","attackDamage",18f),
                 n("combat","attackRange",1.45f),n("combat","attackCooldown",.42f),
                 n("skills","areaDamage",34f),n("skills","areaRadius",2.4f),
-                n("skills","dashDistance",3.2f),n("skills","dashCooldown",4.5f),n("skills","rageCost",25f),stats)
+                n("skills","dashDistance",3.2f),n("skills","dashCooldown",4.5f),n("skills","rageCost",25f),stats,n("potions","cooldown",12f),n("potions","healFraction",.35f))
         } catch (_: Exception) {
             Balance(enemies = mapOf(
                 EnemyKind.MELEE to EnemyStats(42f,1.45f,7f,1.1f,1.15f),
@@ -169,14 +169,14 @@ class AshenRealmsGame : ApplicationAdapter() {
     private lateinit var lootSystem:LootSystem
     private val inventory=InventoryGrid(10,6)
     private val equipment=Equipment()
-    private val potionSystem=PotionSystem()
+    private lateinit var potionSystem:PotionSystem
     private val baseStats=HeroBaseStats()
     private var heroStats=StatsCalculator.calculate(baseStats,equipment)
     private var gold=0
     private var inventoryOpen=false
     private var selectedItemId:Long?=null
     private lateinit var merchant:Merchant
-    private val blacksmith=Blacksmith()
+    private lateinit var blacksmith:Blacksmith
     private var townOpen=false
     private var townPanel=TownPanel.HUB
     private var selectedShopItemId:Long?=null
@@ -189,9 +189,12 @@ class AshenRealmsGame : ApplicationAdapter() {
     private var areaButton=Vector2(); private var dashButton=Vector2(); private var attackButton=Vector2()
     override fun create() {
         balance=Balance.load(); world=World()
-        itemGenerator=ItemGenerator(ItemDataLoader.load(),20261213L)
+        val itemConfig=ItemDataLoader.load()
+        itemGenerator=ItemGenerator(itemConfig,20261213L)
         lootSystem=LootSystem(itemGenerator,20261214L)
-        merchant=Merchant(itemGenerator)
+        merchant=Merchant(itemGenerator,itemConfig.merchantStockCount)
+        blacksmith=Blacksmith(itemConfig.upgradeCostPerLevel,itemConfig.reforgeCostPerLevel,itemConfig.maxUpgradeLevel)
+        potionSystem=PotionSystem(balance.potionCooldown,balance.potionHealFraction)
         heroStats=StatsCalculator.calculate(baseStats,equipment)
         world.player.hp=balance.hp; world.player.maxHp=balance.hp; world.player.maxRage=balance.maxRage
         loadTiledCollision(); spawnEnemies()
