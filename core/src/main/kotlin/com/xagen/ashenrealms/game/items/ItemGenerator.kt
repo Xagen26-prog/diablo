@@ -36,7 +36,7 @@ class ItemGenerator(private val config:ItemRollConfig, seed:Long = System.nanoTi
             val high=a.maxPerLevel*level*a.levelScale
             ItemAffix(a.id,a.name,a.stat,if(high<=low) low else low+random.nextFloat()*(high-low))
         }
-        val levelScale=1f+(level-1)*.075f
+        val levelScale=1f+(level-1)*config.itemLevelScale
         return ItemInstance(ids.incrementAndGet(),base.id,base.name,base.type,chosenRarity,level,
             base.width,base.height,base.baseDamage*levelScale,base.baseArmor*levelScale,rolled)
     }
@@ -49,7 +49,13 @@ class ItemGenerator(private val config:ItemRollConfig, seed:Long = System.nanoTi
         return ItemAffix(a.id,a.name,a.stat,if(high<=low) low else low+random.nextFloat()*(high-low))
     }
     private fun rollRarity():Rarity {
-        val r=random.nextInt(1000)
-        return when { r<650 -> Rarity.NORMAL; r<900 -> Rarity.MAGIC; r<990 -> Rarity.RARE; else -> Rarity.LEGENDARY }
+        val total=config.rarityWeights.values.sum().coerceAtLeast(1)
+        val roll=random.nextInt(total)
+        var edge=0
+        for(rarity in Rarity.values()) {
+            edge+=config.rarityWeights[rarity] ?: 0
+            if(roll<edge) return rarity
+        }
+        return Rarity.NORMAL
     }
 }
