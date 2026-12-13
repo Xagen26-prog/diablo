@@ -25,3 +25,8 @@ The Android export workflow is included in `.github/workflows/android-apk.yml`. 
 
 ## Important
 This is an early playable prototype with placeholder shapes, not a finished Diablo-like game. Art, animation, sound, inventory, equipment, skills, quests, save system, and larger maps will be added in later versions.
+
+
+## Kotlin + LibGDX rewrite
+
+The cross-platform prototype lives on the `kotlin-libgdx` branch. It builds an Android APK and a Windows desktop distribution through GitHub Actions.
