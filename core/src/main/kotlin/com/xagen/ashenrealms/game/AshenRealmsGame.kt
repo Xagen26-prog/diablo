@@ -297,26 +297,26 @@ class AshenRealmsGame : ApplicationAdapter() {
     private fun drawWorld() {
         shapes.projectionMatrix=camera.combined
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.color=Color(.13f,.21f,.13f); shapes.rect(0f,0f,world.width,world.height)
+        shapes.color=Color(.13f,.21f,.13f,1f); shapes.rect(0f,0f,world.width,world.height)
         for(x in 0 until 40) for(y in 0 until 28) if((x+y)%2==0) {
-            shapes.color=Color(.15f,.24f,.15f); shapes.rect(x.toFloat(),y.toFloat(),.98f,.98f)
+            shapes.color=Color(.15f,.24f,.15f,1f); shapes.rect(x.toFloat(),y.toFloat(),.98f,.98f)
         }
         for(i in 0 until 60) {
             val x=((i*37)%397)/10f+.3f; val y=((i*61)%277)/10f+.3f
-            shapes.color=if(i%3==0) Color(.22f,.31f,.16f) else Color(.18f,.27f,.15f)
+            shapes.color=if(i%3==0) Color(.22f,.31f,.16f,1f) else Color(.18f,.27f,.15f,1f)
             shapes.circle(x,y,.10f)
         }
         world.walls.forEach { r ->
-            shapes.color=Color(.24f,.18f,.12f); shapes.rect(r.x,r.y,r.width,r.height)
-            shapes.color=Color(.36f,.28f,.18f); shapes.rect(r.x,r.y+r.height-.12f,r.width,.12f)
+            shapes.color=Color(.24f,.18f,.12f,1f); shapes.rect(r.x,r.y,r.width,r.height)
+            shapes.color=Color(.36f,.28f,.18f,1f); shapes.rect(r.x,r.y+r.height-.12f,r.width,.12f)
         }
         world.enemies.forEach { if(it.alive) drawEnemy(it) }
         drawPlayer()
         shapes.end()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         world.enemies.filter { it.alive }.forEach { e ->
-            shapes.color=Color(.08f,.02f,.02f); shapes.rect(e.pos.x-.42f,e.pos.y+.62f,.84f,.10f)
-            shapes.color=Color(.78f,.12f,.10f); shapes.rect(e.pos.x-.42f,e.pos.y+.62f,.84f*(e.hp/e.maxHp).coerceIn(0f,1f),.10f)
+            shapes.color=Color(.08f,.02f,.02f,1f); shapes.rect(e.pos.x-.42f,e.pos.y+.62f,.84f,.10f)
+            shapes.color=Color(.78f,.12f,.10f,1f); shapes.rect(e.pos.x-.42f,e.pos.y+.62f,.84f*(e.hp/e.maxHp).coerceIn(0f,1f),.10f)
         }
         shapes.end()
         batch.projectionMatrix=camera.combined; batch.begin()
@@ -328,34 +328,34 @@ class AshenRealmsGame : ApplicationAdapter() {
         font.color=Color.WHITE; font.data.setScale(1f); batch.end()
     }
     private fun drawEnemy(e:Enemy) {
-        shapes.color=Color(.04f,.04f,.04f); shapes.ellipse(e.pos.x-.32f,e.pos.y-.18f,.64f,.30f)
-        shapes.color=when(e.kind) { EnemyKind.MELEE -> Color(.65f,.17f,.15f); EnemyKind.RANGED -> Color(.55f,.30f,.72f); EnemyKind.FAST -> Color(.9f,.53f,.12f) }
+        shapes.color=Color(.04f,.04f,.04f,1f); shapes.ellipse(e.pos.x-.32f,e.pos.y-.18f,.64f,.30f)
+        shapes.color=when(e.kind) { EnemyKind.MELEE -> Color(.65f,.17f,.15f,1f); EnemyKind.RANGED -> Color(.55f,.30f,.72f,1f); EnemyKind.FAST -> Color(.9f,.53f,.12f,1f) }
         shapes.circle(e.pos.x,e.pos.y+.15f,if(e.kind==EnemyKind.FAST) .25f else .33f)
-        shapes.color=Color(.18f,.1f,.08f); shapes.rect(e.pos.x-.22f,e.pos.y-.32f,.44f,.17f)
+        shapes.color=Color(.18f,.1f,.08f,1f); shapes.rect(e.pos.x-.22f,e.pos.y-.32f,.44f,.17f)
     }
     private fun drawPlayer() {
         val p=world.player
-        shapes.color=Color(.04f,.04f,.04f); shapes.ellipse(p.pos.x-.4f,p.pos.y-.2f,.8f,.36f)
-        shapes.color=if(p.invulnerable>0f) Color.SKY else Color(.25f,.42f,.58f)
+        shapes.color=Color(.04f,.04f,.04f,1f); shapes.ellipse(p.pos.x-.4f,p.pos.y-.2f,.8f,.36f)
+        shapes.color=if(p.invulnerable>0f) Color.SKY else Color(.25f,.42f,.58f,1f)
         shapes.circle(p.pos.x,p.pos.y+.12f,.37f)
         shapes.color=Color.LIGHT_GRAY; shapes.rect(p.pos.x+.22f,p.pos.y-.04f,.12f,.72f)
-        shapes.color=Color(.82f,.7f,.48f); shapes.circle(p.pos.x,p.pos.y+.44f,.19f)
+        shapes.color=Color(.82f,.7f,.48f,1f); shapes.circle(p.pos.x,p.pos.y+.44f,.19f)
     }
     private fun drawHud() {
         val w=Gdx.graphics.width.toFloat(); val h=Gdx.graphics.height.toFloat()
         val hud=OrthographicCamera(); hud.setToOrtho(false,w,h)
         shapes.projectionMatrix=hud.combined; shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color=Color(.05f,.05f,.06f,.82f); shapes.rect(12f,h-78f,w-24f,64f)
-        shapes.color=Color(.22f,.04f,.05f); shapes.rect(24f,h-54f,w*.31f,20f)
-        shapes.color=Color(.78f,.12f,.12f); shapes.rect(24f,h-54f,w*.31f*(world.player.hp/world.player.maxHp).coerceIn(0f,1f),20f)
-        shapes.color=Color(.10f,.10f,.10f); shapes.rect(24f,h-69f,w*.31f,7f)
-        shapes.color=Color(.95f,.52f,.08f); shapes.rect(24f,h-69f,w*.31f*(world.player.rage/world.player.maxRage).coerceIn(0f,1f),7f)
+        shapes.color=Color(.22f,.04f,.05f,1f); shapes.rect(24f,h-54f,w*.31f,20f)
+        shapes.color=Color(.78f,.12f,.12f,1f); shapes.rect(24f,h-54f,w*.31f*(world.player.hp/world.player.maxHp).coerceIn(0f,1f),20f)
+        shapes.color=Color(.10f,.10f,.10f,1f); shapes.rect(24f,h-69f,w*.31f,7f)
+        shapes.color=Color(.95f,.52f,.08f,1f); shapes.rect(24f,h-69f,w*.31f*(world.player.rage/world.player.maxRage).coerceIn(0f,1f),7f)
         val stick=h*.075f
         shapes.color=Color(.12f,.14f,.17f,.72f); shapes.circle(w*.18f,h*.18f,stick)
         shapes.color=Color(.58f,.62f,.66f,.78f); shapes.circle(w*.18f+controls.move.x*stick*.55f,h*.18f+controls.move.y*stick*.55f,stick*.34f)
-        button(w*.86f,h*.20f,h*.064f,Color(.72f,.13f,.12f))
-        button(w*.70f,h*.36f,h*.047f,if(areaCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.7f,.39f,.08f))
-        button(w*.87f,h*.43f,h*.047f,if(dashCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.12f,.42f,.7f))
+        button(w*.86f,h*.20f,h*.064f,Color(.72f,.13f,.12f,1f))
+        button(w*.70f,h*.36f,h*.047f,if(areaCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.7f,.39f,.08f,1f))
+        button(w*.87f,h*.43f,h*.047f,if(dashCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.12f,.42f,.7f,1f))
         shapes.color=Color(.1f,.1f,.1f,.8f); shapes.rect(w-56f,h-52f,42f,38f)
         shapes.end()
         batch.projectionMatrix=hud.combined; batch.begin()
