@@ -24,4 +24,7 @@ tasks.register("copyAndroidNatives") {
     }
 }
 android.sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/jniLibs"))
-tasks.configureEach { if (name.startsWith("merge") && name.endsWith("JniLibFolders")) dependsOn("copyAndroidNatives") }
+tasks.configureEach {
+    if (name.startsWith("merge") && name.endsWith("JniLibFolders")) dependsOn("copyAndroidNatives")
+    if (name.contains("Assets", ignoreCase = true)) dependsOn(rootProject.tasks.named("generateRussianBitmapFont"))
+}
