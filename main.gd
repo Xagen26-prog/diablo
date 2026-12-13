@@ -418,7 +418,7 @@ func _draw_forest() -> void:
         draw_circle(path_pos, 30, Color(0.34, 0.31, 0.19, 0.3))
 
 func _draw_tree(pos: Vector2, scale_value: float) -> void:
-    draw_ellipse(pos + Vector2(0, 18 * scale_value), Vector2(28, 10) * scale_value, Color(0.02, 0.06, 0.025, 0.45))
+    _draw_ellipse(pos + Vector2(0, 18 * scale_value), Vector2(28, 10) * scale_value, Color(0.02, 0.06, 0.025, 0.45))
     draw_rect(Rect2(pos + Vector2(-7, -5) * scale_value, Vector2(14, 58) * scale_value), Color(0.24, 0.15, 0.08))
     draw_circle(pos + Vector2(-13, -31) * scale_value, 35 * scale_value, Color(0.07, 0.22, 0.09))
     draw_circle(pos + Vector2(15, -40) * scale_value, 39 * scale_value, Color(0.09, 0.29, 0.11))
@@ -431,7 +431,7 @@ func _draw_player() -> void:
         draw_circle(player_pos + Vector2(0, -18), 35, Color(1.0, 0.25, 0.18, hit_flash * 1.5))
 
 func _draw_hero_art(p: Vector2, hero_class: String, scale_value: float) -> void:
-    draw_ellipse(p + Vector2(0, 25) * scale_value, Vector2(27, 11) * scale_value, Color(0, 0, 0, 0.38))
+    _draw_ellipse(p + Vector2(0, 25) * scale_value, Vector2(27, 11) * scale_value, Color(0, 0, 0, 0.38))
     var robe_color := Color(0.25, 0.34, 0.48)
     if hero_class == "mage":
         robe_color = Color(0.35, 0.20, 0.58)
@@ -469,7 +469,7 @@ func _draw_enemy(enemy: Dictionary) -> void:
         body_color = Color(0.28, 0.46, 0.20)
     if float(enemy["flash"]) > 0.0:
         body_color = Color(1.0, 0.85, 0.42)
-    draw_ellipse(p + Vector2(0, 18), Vector2(26, 10), Color(0, 0, 0, 0.4))
+    _draw_ellipse(p + Vector2(0, 18), Vector2(26, 10), Color(0, 0, 0, 0.4))
     if kind == 0:
         draw_circle(p + Vector2(0, -8), 23, body_color)
         draw_colored_polygon(PackedVector2Array([p + Vector2(-16, -22), p + Vector2(-28, -46), p + Vector2(-5, -27)]), body_color.darkened(0.4))
@@ -562,7 +562,7 @@ func _draw_inventory() -> void:
 func _draw_text(value: String, pos: Vector2, size: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
     draw_string(ui_font, pos, value, align, -1, size, color)
 
-func draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
+func _draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
     var points := PackedVector2Array()
     for i in range(24):
         var angle := TAU * float(i) / 24.0
