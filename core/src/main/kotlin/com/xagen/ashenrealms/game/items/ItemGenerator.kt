@@ -1,6 +1,6 @@
 package com.xagen.ashenrealms.game.items
 
-import java.util.Random
+import kotlin.random.Random
 import java.util.concurrent.atomic.AtomicLong
 
 class ItemGenerator(private val config:ItemRollConfig, seed:Long = System.nanoTime()) {
