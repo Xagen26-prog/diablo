@@ -20,7 +20,7 @@ class GroundDrop:Pool.Poolable {
     }
     override fun reset() { position.setZero(); item=null; gold=0; potion=false; life=0f; bobPhase=0f }
 }
-data class DropChance(val normal:Float,val magic:Float,val rare:Float,val legendary:Float,val goldMin:Int,val goldMax:Int,val potion:Float)
+data class DropChance(val normal:Float,val magic:Float,val rare:Float,val legendary:Float,val goldMin:Int,val goldMax:Int,val potion:Float,val goldChance:Float=.72f)
 class LootSystem(private val generator:ItemGenerator,seed:Long=System.nanoTime()) {
     private val random=Random(seed)
     private val pool=object:Pool<GroundDrop>(24,100) { override fun newObject()=GroundDrop() }
@@ -32,22 +32,21 @@ class LootSystem(private val generator:ItemGenerator,seed:Long=System.nanoTime()
             for(source in LootSource.values()) {
                 val key=source.name.lowercase()
                 val v=root.get(key)
-                if(v!=null) tables[source]=DropChance(v.getFloat("normal"),v.getFloat("magic"),v.getFloat("rare"),v.getFloat("legendary"),v.getInt("goldMin"),v.getInt("goldMax"),v.getFloat("potion"))
+                if(v!=null) tables[source]=DropChance(v.getFloat("normal"),v.getFloat("magic"),v.getFloat("rare"),v.getFloat("legendary"),v.getInt("goldMin"),v.getInt("goldMax"),v.getFloat("potion"),v.getFloat("goldChance",.72f))
             }
         } catch (_:Exception) { }
         if(tables.isEmpty()) {
-            tables[LootSource.NORMAL_ENEMY]=DropChance(.48f,.12f,.025f,.002f,2,8,.06f)
-            tables[LootSource.ELITE]=DropChance(.35f,.38f,.22f,.05f,15,35,.18f)
-            tables[LootSource.CHEST]=DropChance(.1f,.45f,.35f,.1f,20,60,.12f)
+            tables[LootSource.NORMAL_ENEMY]=DropChance(.48f,.12f,.025f,.002f,2,8,.06f,.72f)
+            tables[LootSource.ELITE]=DropChance(.35f,.38f,.22f,.05f,15,35,.18f,.95f)
+            tables[LootSource.CHEST]=DropChance(.1f,.45f,.35f,.1f,20,60,.12f,1f)
         }
     }
     fun drop(source:LootSource,x:Float,y:Float,level:Int) {
         val t=tables[source] ?: return
-        val gold=if(random.nextFloat()<.72f) t.goldMin+random.nextInt((t.goldMax-t.goldMin+1).coerceAtLeast(1)) else 0
+        val gold=if(random.nextFloat()<t.goldChance) t.goldMin+random.nextInt((t.goldMax-t.goldMin+1).coerceAtLeast(1)) else 0
         val potion=random.nextFloat()<t.potion
         val r=random.nextFloat()
-        val total=t.normal+t.magic+t.rare+t.legendary
-        val roll=r*total
+        val roll=r
         val rarity=when {
             roll<t.normal -> Rarity.NORMAL
             roll<t.normal+t.magic -> Rarity.MAGIC
