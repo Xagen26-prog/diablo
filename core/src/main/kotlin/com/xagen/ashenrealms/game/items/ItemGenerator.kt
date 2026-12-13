@@ -9,7 +9,8 @@ class ItemGenerator(private val config:ItemRollConfig, seed:Long = System.nanoTi
     @Synchronized fun nextSeedState():Long = random.nextLong()
     @Synchronized fun generate(itemLevel:Int, rarity:Rarity? = null):ItemInstance? {
         val level=itemLevel.coerceAtLeast(1)
-        val chosenRarity=rarity ?: rollRarity()
+        val rolledRarity=rarity ?: rollRarity()
+        val chosenRarity=if(rolledRarity==Rarity.LEGENDARY && config.legendary.none { it.minLevel<=level }) Rarity.RARE else rolledRarity
         if(chosenRarity==Rarity.LEGENDARY) {
             val possible=config.legendary.filter { it.minLevel<=level }
             val legendary=possible.randomOrNull(random)
