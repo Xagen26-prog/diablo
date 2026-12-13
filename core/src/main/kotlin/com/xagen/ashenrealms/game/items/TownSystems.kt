@@ -1,12 +1,12 @@
 package com.xagen.ashenrealms.game.items
 
-class Merchant(private val generator:ItemGenerator) {
+class Merchant(private val generator:ItemGenerator,private val stockCount:Int=8) {
     private val stock=mutableListOf<ItemInstance>()
     private var refreshCounter=0
     fun stock():List<ItemInstance> = stock.toList()
     fun refresh(level:Int) {
         stock.clear()
-        repeat(8) { generator.generate(level,when(it%4) { 0->Rarity.NORMAL; 1->Rarity.MAGIC; 2->Rarity.MAGIC; else->Rarity.RARE })?.let(stock::add) }
+        repeat(stockCount) { generator.generate(level,when(it%4) { 0->Rarity.NORMAL; 1->Rarity.MAGIC; 2->Rarity.MAGIC; else->Rarity.RARE })?.let(stock::add) }
         refreshCounter++
     }
     fun refreshCount()=refreshCounter
@@ -25,15 +25,15 @@ class Merchant(private val generator:ItemGenerator) {
 }
 enum class TownPanel { HUB, MERCHANT, BLACKSMITH }
 
-class Blacksmith {
+class Blacksmith(private val upgradeCostPerLevel:Int=35,private val reforgeCostPerLevel:Int=50,private val maxUpgradeLevel:Int=5) {
     fun upgrade(item:ItemInstance,gold:Int):Int? {
-        val cost=(item.itemLevel*35*(item.upgradeLevel+1)).coerceAtLeast(1)
-        if(gold<cost||item.upgradeLevel>=5) return null
+        val cost=(item.itemLevel*upgradeCostPerLevel*(item.upgradeLevel+1)).coerceAtLeast(1)
+        if(gold<cost||item.upgradeLevel>=maxUpgradeLevel) return null
         item.upgradeLevel++
         return gold-cost
     }
     fun reforge(item:ItemInstance,affixIndex:Int,newAffix:ItemAffix,gold:Int):Int? {
-        val cost=item.itemLevel*50
+        val cost=item.itemLevel*reforgeCostPerLevel
         if(gold<cost||affixIndex !in item.affixes.indices) return null
         val changed=item.affixes.toMutableList()
         changed[affixIndex]=newAffix
