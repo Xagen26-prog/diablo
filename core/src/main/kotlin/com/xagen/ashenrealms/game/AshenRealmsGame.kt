@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera
 import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
+import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.maps.tiled.TmxMapLoader
@@ -162,6 +163,8 @@ class AshenRealmsGame : ApplicationAdapter() {
     private lateinit var world:World; private lateinit var balance:Balance
     private lateinit var controls:Controls; private lateinit var camera:OrthographicCamera
     private lateinit var shapes:ShapeRenderer; private lateinit var batch:SpriteBatch
+    private var forestAtlas:Texture?=null
+    private var forestCells:kotlin.Array<kotlin.Array<TextureRegion>>?=null
     private lateinit var font:BitmapFont
     private var warriorTexture:Texture?=null
     private var skeletonTexture:Texture?=null
@@ -208,9 +211,26 @@ class AshenRealmsGame : ApplicationAdapter() {
         controls=Controls(); Gdx.input.inputProcessor=controls
         camera=OrthographicCamera(20f,20f*Gdx.graphics.height/Gdx.graphics.width)
         camera.position.set(world.player.pos.x,world.player.pos.y,0f)
-        shapes=ShapeRenderer(); batch=SpriteBatch(); font=try { BitmapFont(Gdx.files.internal("fonts/russian.fnt")) } catch (_:Exception) { BitmapFont() }
+        shapes=ShapeRenderer(); batch=SpriteBatch(); loadForestAtlas(); font=try { BitmapFont(Gdx.files.internal("fonts/russian.fnt")) } catch (_:Exception) { BitmapFont() }
         loadCharacterSprites()
         resize(Gdx.graphics.width,Gdx.graphics.height)
+    }
+    private fun loadForestAtlas() {
+        forestAtlas=try {
+            Texture(Gdx.files.internal("forest/forest_tiles.png")).also {
+                it.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear)
+            }
+        } catch (_:Exception) { null }
+        val texture=forestAtlas ?: return
+        val cellW=texture.width/4
+        val cellH=texture.height/4
+        forestCells=kotlin.Array(4) { row ->
+            kotlin.Array(4) { col ->
+                val w=if(col==3) texture.width-col*cellW else cellW
+                val h=if(row==3) texture.height-row*cellH else cellH
+                TextureRegion(texture,col*cellW,row*cellH,w,h)
+            }
+        }
     }
     private fun loadCharacterSprites() {
         fun load(path:String):Texture? = try { Texture(Gdx.files.internal(path)).also { it.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear) } } catch (_:Exception) { null }
@@ -402,12 +422,12 @@ class AshenRealmsGame : ApplicationAdapter() {
 
     private fun loadForestDecor() {
         val random=Random(731942)
-        repeat(560) {
+        repeat(72) {
             val x=random.nextFloat()*world.width
             val y=random.nextFloat()*world.height
             if(Vector2(x,y).dst(60f,42f)>9f) forestTrees.add(Vector2(x,y))
         }
-        repeat(230) {
+        repeat(105) {
             val x=random.nextFloat()*world.width
             val y=random.nextFloat()*world.height
             if(Vector2(x,y).dst(60f,42f)>6f) forestRocks.add(Vector2(x,y))
@@ -446,20 +466,63 @@ class AshenRealmsGame : ApplicationAdapter() {
         }
     }
 
+    private fun drawForestAtlasGround():Boolean {
+        val cells=forestCells ?: return false
+        batch.projectionMatrix=camera.combined
+        batch.color=Color.WHITE
+        batch.begin()
+        val random=Random(8412)
+        var y=0f
+        while(y<world.height) {
+            var x=0f
+            while(x<world.width) {
+                batch.draw(cells[0][random.nextInt(4)],x,y,8.2f,8.2f)
+                x+=8f
+            }
+            y+=8f
+        }
+        batch.end()
+        return true
+    }
+
+    private fun drawForestAtlasObjects() {
+        val cells=forestCells ?: return
+        batch.projectionMatrix=camera.combined
+        batch.color=Color.WHITE
+        batch.begin()
+        forestTrees.forEachIndexed { i,p ->
+            val size=2.8f+(i%3)*.55f
+            batch.draw(cells[1][i%4],p.x-size*.5f,p.y-size*.28f,size,size*1.35f)
+        }
+        forestRocks.forEachIndexed { i,p ->
+            val size=1.35f+(i%3)*.28f
+            batch.draw(cells[2][i%4],p.x-size*.5f,p.y-size*.38f,size,size)
+        }
+        for(i in 0 until 5) {
+            val x=12f+(i*23f)%95f
+            val y=10f+(i*17f)%62f
+            batch.draw(cells[3][i%4],x,y,4.2f,4.2f)
+        }
+        batch.end()
+    }
+
     private fun drawWorld() {
+        val atlasReady=drawForestAtlasGround()
         shapes.projectionMatrix=camera.combined
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color=Color(.10f,.19f,.11f,1f); shapes.rect(0f,0f,world.width,world.height)
-        for(x in 0 until world.width.toInt()) for(y in 0 until world.height.toInt()) if((x+y)%2==0) {
-            shapes.color=Color(.12f,.22f,.13f,1f); shapes.rect(x.toFloat(),y.toFloat(),.98f,.98f)
+        if(!atlasReady) {
+            for(x in 0 until world.width.toInt()) for(y in 0 until world.height.toInt()) if((x+y)%2==0) {
+                shapes.color=Color(.12f,.22f,.13f,1f); shapes.rect(x.toFloat(),y.toFloat(),.98f,.98f)
+            }
+            for(i in 0 until 980) {
+                val x=((i*37)%1197)/10f+.3f; val y=((i*61)%837)/10f+.3f
+                shapes.color=if(i%3==0) Color(.24f,.34f,.17f,1f) else Color(.17f,.29f,.14f,1f)
+                shapes.circle(x,y,if(i%5==0) .14f else .09f)
+                if(i%11==0) { shapes.color=Color(.72f,.62f,.34f,1f); shapes.circle(x+.10f,y+.08f,.045f) }
+            }
+            drawForestDecor()
         }
-        for(i in 0 until 980) {
-            val x=((i*37)%1197)/10f+.3f; val y=((i*61)%837)/10f+.3f
-            shapes.color=if(i%3==0) Color(.24f,.34f,.17f,1f) else Color(.17f,.29f,.14f,1f)
-            shapes.circle(x,y,if(i%5==0) .14f else .09f)
-            if(i%11==0) { shapes.color=Color(.72f,.62f,.34f,1f); shapes.circle(x+.10f,y+.08f,.045f) }
-        }
-        drawForestDecor()
         world.walls.forEach { r ->
             shapes.color=Color(.24f,.18f,.12f,1f); shapes.rect(r.x,r.y,r.width,r.height)
             shapes.color=Color(.36f,.28f,.18f,1f); shapes.rect(r.x,r.y+r.height-.12f,r.width,.12f)
@@ -470,6 +533,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         shapes.rect(chestPosition.x-.48f,chestPosition.y-.30f,.96f,.60f)
         shapes.color=Color.GOLD; shapes.rect(chestPosition.x-.06f,chestPosition.y-.08f,.12f,.18f)
         shapes.end()
+        if(atlasReady) drawForestAtlasObjects()
         drawActorSprites()
         if(attackEffectTimer>0f) drawAttackEffect()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
@@ -932,5 +996,5 @@ class AshenRealmsGame : ApplicationAdapter() {
         if(::camera.isInitialized) { camera.viewportWidth=20f; camera.viewportHeight=20f*height/width; camera.update() }
         if(::controls.isInitialized) controls.resize(width,height)
     }
-    override fun dispose() { if(::shapes.isInitialized) shapes.dispose(); if(::batch.isInitialized) batch.dispose(); if(::font.isInitialized) font.dispose(); warriorTexture?.dispose(); skeletonTexture?.dispose(); enemyTextures.values.forEach { it.dispose() }; mapRenderer?.dispose(); tiledMap?.dispose() }
+    override fun dispose() { if(::shapes.isInitialized) shapes.dispose(); if(::batch.isInitialized) batch.dispose(); if(::font.isInitialized) font.dispose(); forestAtlas?.dispose(); warriorTexture?.dispose(); skeletonTexture?.dispose(); enemyTextures.values.forEach { it.dispose() }; mapRenderer?.dispose(); tiledMap?.dispose() }
 }
