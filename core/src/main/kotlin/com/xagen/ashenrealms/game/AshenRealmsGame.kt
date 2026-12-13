@@ -73,9 +73,9 @@ private class Enemy : Pool.Poolable {
     var attackTimer = 0f; var patrolAngle = 0f; var state = AiState.PATROL; var alive = true
     fun init(x:Float,y:Float,k:EnemyKind,s:EnemyStats) {
         pos.set(x,y); velocity.setZero(); kind=k; hp=s.hp; maxHp=s.hp; speed=s.speed
-        damage=s.damage; range=s.range; cooldown=s.cooldown; attackTimer=0f; patrolAngle=0f; state=AiState.PATROL; alive=true
+        damage=s.damage; range=s.range; cooldown=s.cooldown; attackTimer=0f; patrolAngle=0f; state=AiState.PATROL; alive=true; elite=false
     }
-    override fun reset() { pos.setZero(); velocity.setZero(); alive=false }
+    override fun reset() { pos.setZero(); velocity.setZero(); alive=false; elite=false }
 }
 private class DamageNumber : Pool.Poolable {
     val pos = Vector2(); var value=0; var life=.8f; var critical=false
@@ -181,6 +181,9 @@ class AshenRealmsGame : ApplicationAdapter() {
     private var townPanel=TownPanel.HUB
     private var selectedShopItemId:Long?=null
     private var selectedSmithItemId:Long?=null
+    private var hitCounter=0
+    private val chestPosition=Vector2(33f,23f)
+    private var chestOpened=false
     private var hideWhiteLoot=false
     private var hideBlueLoot=false
     private var areaButton=Vector2(); private var dashButton=Vector2(); private var attackButton=Vector2()
@@ -224,9 +227,14 @@ class AshenRealmsGame : ApplicationAdapter() {
         val placements=listOf(Triple(EnemyKind.MELEE,21f,12f),Triple(EnemyKind.MELEE,25f,17f),
             Triple(EnemyKind.RANGED,11f,18f),Triple(EnemyKind.RANGED,29f,8f),
             Triple(EnemyKind.FAST,19f,21f),Triple(EnemyKind.FAST,8f,10f))
-        placements.forEach { (kind,x,y) ->
+        placements.forEachIndexed { index, (kind,x,y) ->
             val stats=balance.enemies[kind] ?: EnemyStats(35f,1.4f,6f,1.2f,1.2f)
-            world.enemyPool.obtain().also { it.init(x,y,kind,stats); world.enemies.add(it) }
+            world.enemyPool.obtain().also {
+                val elite=index==5
+                it.init(x,y,kind,if(elite) stats.copy(hp=stats.hp*2.5f,damage=stats.damage*1.35f) else stats)
+                it.elite=elite
+                world.enemies.add(it)
+            }
         }
     }
     override fun render() {
@@ -298,8 +306,9 @@ class AshenRealmsGame : ApplicationAdapter() {
         val p=world.player
         if(p.rage<balance.rageCost) return false
         p.rage-=balance.rageCost
-        world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<=balance.areaRadius*balance.areaRadius }
-            .forEach { hit(it,heroStats.damage*1.65f,heroStats.critChance) }
+        val targets=world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<=balance.areaRadius*balance.areaRadius }
+        targets.forEach { hit(it,heroStats.damage*1.65f,heroStats.critChance) }
+        if(equipment.all().values.any { it.legendaryEffect==UniqueEffect.WHIRLWIND_ECHO }) targets.filter { it.alive }.forEach { hit(it,heroStats.damage*.65f,heroStats.critChance) }
         p.state=ActorState.ATTACK
         return true
     }
@@ -311,17 +320,24 @@ class AshenRealmsGame : ApplicationAdapter() {
         dest.x=dest.x.coerceIn(.6f,world.width-.6f); dest.y=dest.y.coerceIn(.6f,world.height-.6f)
         if(world.walls.none { it.contains(dest) }) p.pos.set(dest)
         p.invulnerable=.28f
-        world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<1.6f }.forEach { hit(it,heroStats.damage*.8f,heroStats.critChance) }
+        world.enemies.filter { it.alive&&it.pos.dst2(p.pos)<1.6f }.forEach { hit(it,heroStats.damage*(if(equipment.all().values.any { item->item.legendaryEffect==UniqueEffect.DASH_BURN }) 1.3f else .8f),heroStats.critChance) }
         return true
     }
     private fun hit(e:Enemy,base:Float,critChance:Float) {
         if(!e.alive) return
-        val crit=Random.nextFloat()<critChance; val damage=base*(if(crit) 1.8f else 1f)
+        val crit=Random.nextFloat()<critChance
+        val effects=equipment.all().values.map { it.legendaryEffect }.toSet()
+        hitCounter++
+        var damage=base*(if(crit) 1.8f else 1f)
+        if(UniqueEffect.CRITICAL_BLEED in effects && crit) damage*=1.25f
+        if(UniqueEffect.LIGHTNING_EVERY_FIFTH_HIT in effects && hitCounter%5==0) damage+=base*.8f
         e.hp=max(0f,e.hp-damage); number(e.pos.x,e.pos.y+.7f,damage.toInt(),crit)
-        world.player.rage=(world.player.rage+(if(crit) 7f else 4f)).coerceAtMost(world.player.maxRage)
+        if(UniqueEffect.LIGHTNING_EVERY_FIFTH_HIT in effects && hitCounter%5==0) number(e.pos.x,e.pos.y+1.15f,(base*.8f).toInt(),true)
+        world.player.rage=(world.player.rage+(if(crit) 7f else 4f)+(if(UniqueEffect.RAGE_ON_HIT in effects) 4f else 0f)).coerceAtMost(world.player.maxRage)
         world.player.hp=(world.player.hp+heroStats.lifeOnHit).coerceAtMost(world.player.maxHp)
         if(e.hp<=0f) {
-            lootSystem.drop(LootSource.NORMAL_ENEMY,e.pos.x,e.pos.y,1)
+            lootSystem.drop(if(e.elite) LootSource.ELITE else LootSource.NORMAL_ENEMY,e.pos.x,e.pos.y,1)
+            if(e.elite && UniqueEffect.HEAL_ON_ELITE_KILL in effects) world.player.hp=(world.player.hp+world.player.maxHp*.25f).coerceAtMost(world.player.maxHp)
             e.alive=false; world.enemyPool.free(e)
         }
     }
