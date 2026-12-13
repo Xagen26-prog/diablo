@@ -105,6 +105,8 @@ private class World {
 private class Controls : InputAdapter() {
     val move=Vector2()
     var attack=false; var area=false; var dash=false; var pause=false; var inventoryToggle=false; var potionUse=false; var townToggle=false
+    var uiMode=false; var uiReleased=false; var uiStartX=0f; var uiStartY=0f; var uiEndX=0f; var uiEndY=0f
+    private var uiPointer=-1
     private var stick=-1; private var button=-1
     private var origin=Vector2(); private var radius=90f; private var w=720f; private var h=1280f
     fun resize(width:Int,height:Int) { w=width.toFloat(); h=height.toFloat(); radius=height*.075f }
@@ -130,6 +132,7 @@ private class Controls : InputAdapter() {
             when { x>w*.86f -> pause=true; x>w*.69f -> inventoryToggle=true; x>w*.51f -> potionUse=true; x>w*.33f -> townToggle=true }
             return true
         }
+        if(uiMode) { uiPointer=p; uiStartX=x.toFloat(); uiStartY=sy; uiEndX=uiStartX; uiEndY=uiStartY; return true }
         if(x<w*.48f && sy<h*.48f && stick==-1) { stick=p; origin.set(x.toFloat(),sy); updateStick(x.toFloat(),sy); return true }
         if(x>w*.5f && button==-1) {
             button=p
@@ -138,8 +141,9 @@ private class Controls : InputAdapter() {
         }
         return false
     }
-    override fun touchDragged(x:Int,y:Int,p:Int):Boolean { if(p==stick) { updateStick(x.toFloat(),h-y); return true }; return false }
+    override fun touchDragged(x:Int,y:Int,p:Int):Boolean { if(p==uiPointer) { uiEndX=x.toFloat(); uiEndY=h-y; return true }; if(p==stick) { updateStick(x.toFloat(),h-y); return true }; return false }
     override fun touchUp(x:Int,y:Int,p:Int,b:Int):Boolean {
+        if(p==uiPointer) { uiEndX=x.toFloat(); uiEndY=h-y; uiReleased=true; uiPointer=-1; return true }
         if(p==stick) { stick=-1; move.setZero(); return true }
         if(p==button) { button=-1; attack=false; area=false; dash=false; return true }
         return false
@@ -244,6 +248,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         val dt=min(Gdx.graphics.deltaTime,1f/30f)
         if(controls.pause) { world.paused=!world.paused; controls.pause=false }
         if(world.dead && (Gdx.input.justTouched()||controls.attack)) { world.reset(); areaCd=0f; dashCd=0f; chestOpened=false; lootSystem.clear(); spawnEnemies() }
+        controls.uiMode=inventoryOpen||townOpen
         if(controls.inventoryToggle) { inventoryOpen=!inventoryOpen; townOpen=false; controls.inventoryToggle=false }
         if(controls.townToggle) {
             townOpen=!townOpen; inventoryOpen=false; controls.townToggle=false
@@ -251,6 +256,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         }
         if(!world.paused&&!world.dead&&!inventoryOpen&&!townOpen) update(dt)
         if(inventoryOpen && Gdx.input.justTouched()) processInventoryTap()
+        if(inventoryOpen && controls.uiReleased) processInventoryDrag()
         if(townOpen && Gdx.input.justTouched()) processTownTap()
         ScreenUtils.clear(.035f,.055f,.045f,1f)
         camera.update(); drawWorld()
@@ -532,6 +538,20 @@ class AshenRealmsGame : ApplicationAdapter() {
         }
         if(found!=null) selectedItemId=found.instanceId
         else selectedItemId?.let { inventory.move(it,gx,gy) }
+    }
+
+    private fun processInventoryDrag() {
+        val w=Gdx.graphics.width.toFloat()
+        val h=Gdx.graphics.height.toFloat()
+        val dx=controls.uiEndX-controls.uiStartX
+        val dy=controls.uiEndY-controls.uiStartY
+        if(kotlin.math.abs(dx)+kotlin.math.abs(dy)>18f) {
+            val cell=min(w*.073f,h*.043f)
+            val gx=((controls.uiEndX-w*.05f)/cell).toInt()
+            val gy=((controls.uiEndY-h*.29f)/cell).toInt()
+            selectedItemId?.let { inventory.move(it,gx,gy) }
+        }
+        controls.uiReleased=false
     }
 
     private fun drawInventoryOverlay() {
