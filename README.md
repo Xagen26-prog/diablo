@@ -1,29 +1,45 @@
-# Ashen Realms — Stage 1
-Original top-down 2D action RPG prototype built with Kotlin + libGDX.
+# Ashen Realms
 
-## Included
-- Android 8+ (minSdk 26), portrait touch controls and Windows desktop test launcher.
-- Separated Core, Combat, Input, AI, UI and Data packages inside the Core Gradle module.
-- Warrior: 100 HP, rage, basic attack, area strike and dash.
-- Three enemy types (melee, ranged, fast) with patrol → chase → attack AI.
-- Smooth camera follow, TMX obstacle collision, HP bars, floating damage numbers, critical hits, enemy/hero death and restart.
-- JSON balance configuration and original shape-based placeholder art.
+Оригинальная 2D action-RPG с видом сверху на Kotlin + libGDX.
 
-## Build APK
-Requires JDK 17 and Android SDK Platform 35:
-`gradle :android:assembleDebug --no-daemon`
-APK is generated in `android/build/outputs/apk/debug/`.
+## Платформы
+- Android: портретная ориентация, сенсорное управление.
+- Windows: настольная версия через LWJGL3.
 
-## Desktop
-`gradle :lwjgl3:run`
+## Реализовано
+- Лесная карта и камера, следующая за героем.
+- Игровой персонаж-воин.
+- Три вида противников с поведением патрулирования, преследования и атаки.
+- Базовая атака, круговая способность и рывок.
+- Здоровье, ярость, зелья и отображение урона.
+- Инвентарь, экипировка, характеристики и генерация предметов.
+- Выпадение добычи, сундук, торговец и кузнец.
+- Настройки баланса и предметов в JSON.
+- Русский bitmap-шрифт генерируется при сборке.
 
-## Controls
-Android: left stick; right attack / area strike / dash; top-right pause.
-Desktop: WASD/arrows move, Space attack, Q area strike, E dash, Esc pause.
-After defeat, tap or press Space to restart.
+## Сборка Android APK
+Требуются JDK 17, Android SDK Platform 35 и Gradle.
 
-## Stage boundary
-No loot, inventory, other playable classes, bosses, procedural maps or save system.
+```bash
+gradle :android:assembleDebug --no-daemon
+```
 
-## Art assets needed later
-Warrior idle/run/attack sheets; melee/ranged/fast enemy sheets; forest ground tile atlas; trees and rocks; attack/area/dash VFX; skill icons; UI frames; sound effects and ambient forest loop.
+APK: `android/build/outputs/apk/debug/`
+
+## Запуск Windows
+```bash
+gradle :lwjgl3:run
+```
+
+## Управление
+- Android: виртуальный джойстик и экранные кнопки.
+- Windows: WASD или стрелки — движение; Space — атака; Q — круговая способность; E — рывок; Esc — пауза; I — инвентарь; H — зелье.
+
+## Пока не реализовано
+- Выбор между воином, магом и лучником.
+- Полноценные анимации всех действий и всех противников.
+- Сохранение прогресса.
+- Боссы и дополнительные игровые зоны.
+
+## Сборка через GitHub Actions
+Workflow `.github/workflows/build-kotlin.yml` собирает Android APK и Windows-версию при изменениях в ветке `kotlin-libgdx`.
