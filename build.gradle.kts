@@ -19,7 +19,7 @@ val generateRussianBitmapFont by tasks.registering {
         outputDir.mkdirs()
         val glyphs = ((32..126).map { it.toChar() } +
             (0x0400..0x04FF).map { it.toChar() } + "Ёё№—↑↓×…•".map { it }).distinct()
-        val cell = 64
+        val cell = 32
         val columns = 16
         val rows = ceil(glyphs.size / columns.toDouble()).toInt()
         val width = columns * cell
@@ -28,7 +28,7 @@ val generateRussianBitmapFont by tasks.registering {
         val graphics = image.createGraphics()
         graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
         graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
-        graphics.font = Font("DejaVu Sans", Font.PLAIN, 36)
+        graphics.font = Font("DejaVu Sans", Font.PLAIN, 16)
         graphics.color = java.awt.Color.WHITE
         val metrics = graphics.fontMetrics
         val lineHeight = metrics.height
