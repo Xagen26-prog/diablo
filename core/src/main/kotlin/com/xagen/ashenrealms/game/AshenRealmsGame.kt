@@ -582,6 +582,26 @@ class AshenRealmsGame : ApplicationAdapter() {
             font.draw(batch,selected.displayName(),w*.06f,h*.25f)
             font.draw(batch,"Ур. ${selected.itemLevel}  Броня +${selected.baseArmor.toInt()}  Урон +${selected.baseDamage.toInt()}",w*.06f,h*.21f)
             font.draw(batch,selected.affixes.joinToString("  ") { "${it.name} +${"%.1f".format(it.value)}" },w*.06f,h*.17f)
+            val slot=when(selected.type) {
+                ItemType.WEAPON -> EquipmentSlot.WEAPON
+                ItemType.HELMET -> EquipmentSlot.HELMET
+                ItemType.CHEST -> EquipmentSlot.CHEST
+                ItemType.GLOVES -> EquipmentSlot.GLOVES
+                ItemType.BOOTS -> EquipmentSlot.BOOTS
+                ItemType.BELT -> EquipmentSlot.BELT
+                ItemType.SHOULDERS -> EquipmentSlot.SHOULDERS
+                ItemType.AMULET -> EquipmentSlot.AMULET
+                ItemType.RING -> EquipmentSlot.RING_LEFT
+            }
+            val worn=equipment.get(slot)
+            if(worn!=null) {
+                val delta=(selected.baseDamage+selected.baseArmor+selected.total(StatType.STRENGTH))-(worn.baseDamage+worn.baseArmor+worn.total(StatType.STRENGTH))
+                font.color=if(delta>=0f) Color.GREEN else Color.RED
+                font.draw(batch,if(delta>=0f) "↑ Лучше по базовым характеристикам" else "↓ Надетый предмет сильнее",w*.06f,h*.13f)
+            }
+        }
+        font.color=Color.WHITE
+        font.draw(batch,"Урон: "+heroStats.damage.toInt()+"  Броня: "+heroStats.armor.toInt()+"  Крит: "+(heroStats.critChance*100).toInt()+"%",w*.75f,h*.22f)
         }
         font.data.setScale(.72f)
         font.draw(batch,"НАДЕТЬ",w*.08f,h*.145f)
