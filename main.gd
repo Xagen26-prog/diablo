@@ -91,7 +91,7 @@ func _process(delta: float) -> void:
 
     if spawn_timer <= 0.0 and enemies.size() < MAX_ENEMIES:
         var edge_x := randf_range(70.0, 650.0)
-        var edge_y := [randf_range(190.0, 280.0), randf_range(1000.0, 1130.0)][randi() % 2]
+        var edge_y: float = [randf_range(190.0, 280.0), randf_range(1000.0, 1130.0)][randi() % 2]
         _spawn_enemy(Vector2(edge_x, edge_y))
         spawn_timer = 3.2
 
@@ -223,10 +223,10 @@ func _draw_world() -> void:
     # Ruined pillars around the arena.
     for pillar in [Vector2(70, 300), Vector2(650, 310), Vector2(95, 900), Vector2(625, 940)]:
         draw_rect(Rect2(pillar + Vector2(-13, -38), Vector2(26, 48)), Color(0.20, 0.19, 0.18))
-        draw_ellipse(pillar + Vector2(0, 10), Vector2(24, 11), Color(0.11, 0.11, 0.10))
+        _draw_ellipse(pillar + Vector2(0, 10), Vector2(24, 11), Color(0.11, 0.11, 0.10))
 
 func _draw_player() -> void:
-    draw_ellipse(player_pos + Vector2(0, 18), Vector2(25, 12), Color(0, 0, 0, 0.35))
+    _draw_ellipse(player_pos + Vector2(0, 18), Vector2(25, 12), Color(0, 0, 0, 0.35))
     draw_circle(player_pos + Vector2(0, -13), 17, Color(0.82, 0.68, 0.48))
     var body := PackedVector2Array([
         player_pos + Vector2(0, -8), player_pos + Vector2(20, 12),
@@ -240,7 +240,7 @@ func _draw_player() -> void:
 
 func _draw_enemy(enemy: Dictionary) -> void:
     var p: Vector2 = enemy["pos"]
-    draw_ellipse(p + Vector2(0, 14), Vector2(25, 11), Color(0, 0, 0, 0.4))
+    _draw_ellipse(p + Vector2(0, 14), Vector2(25, 11), Color(0, 0, 0, 0.4))
     var tint := Color(0.75, 0.20, 0.18) if float(enemy.get("flash", 0.0)) <= 0.0 else Color(1.0, 0.85, 0.35)
     draw_circle(p + Vector2(0, -5), 22, tint)
     draw_colored_polygon(PackedVector2Array([p + Vector2(-16, -18), p + Vector2(-23, -35), p + Vector2(-4, -23)]), Color(0.35, 0.12, 0.12))
@@ -274,7 +274,7 @@ func _draw_controls() -> void:
 func _draw_text(value: String, pos: Vector2, size: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
     draw_string(ui_font, pos, value, align, -1, size, color)
 
-func draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
+func _draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
     var points := PackedVector2Array()
     for i in range(32):
         var angle := TAU * float(i) / 32.0
