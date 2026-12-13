@@ -35,6 +35,13 @@ object ItemDataLoader {
         val weights=Rarity.values().associateWith { rarity ->
             weightsNode?.getInt(rarity.name.lowercase(),when(rarity) { Rarity.NORMAL->650; Rarity.MAGIC->250; Rarity.RARE->90; Rarity.LEGENDARY->10 }) ?: 0
         }
-        return ItemRollConfig(bases,affixes,legends,weights,root.getFloat("itemLevelScale",.075f))
+        val crafting=root.get("crafting")
+        return ItemRollConfig(
+            bases,affixes,legends,weights,root.getFloat("itemLevelScale",.075f),
+            crafting?.getInt("upgradeCostPerLevel",35) ?: 35,
+            crafting?.getInt("reforgeCostPerLevel",50) ?: 50,
+            crafting?.getInt("maxUpgradeLevel",5) ?: 5,
+            crafting?.getInt("merchantStockCount",8) ?: 8
+        )
     }
 }
