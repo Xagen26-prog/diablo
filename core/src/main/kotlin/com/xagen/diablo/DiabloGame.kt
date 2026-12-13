@@ -3,6 +3,7 @@ package com.xagen.diablo
 import com.badlogic.gdx.ApplicationAdapter
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Input
+import com.badlogic.gdx.InputAdapter
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.OrthographicCamera
@@ -43,6 +44,10 @@ class DiabloGame : ApplicationAdapter() {
             enemies.add(Vector2(MathUtils.random(-420f, 420f), MathUtils.random(-420f, 420f)))
         }
         resize(Gdx.graphics.width, Gdx.graphics.height)
+        Gdx.input.inputProcessor = object : InputAdapter() {
+            override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean =
+                handleTouchDown(screenX, screenY)
+        }
     }
 
     override fun resize(width: Int, height: Int) {
@@ -185,7 +190,7 @@ class DiabloGame : ApplicationAdapter() {
         font.dispose()
     }
 
-    override fun touchDown(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+    private fun handleTouchDown(screenX: Int, screenY: Int): Boolean {
         if (selected < 0) {
             val p = screenToWorld(screenX, screenY)
             val index = ((p.x + 217f) / 145f).toInt()
