@@ -31,6 +31,10 @@ object ItemDataLoader {
                 UniqueEffect.valueOf(v.getString("effect")),v.getString("description")
             )
         }
-        return ItemRollConfig(bases,affixes,legends)
+        val weightsNode=root.get("rarityWeights")
+        val weights=Rarity.values().associateWith { rarity ->
+            weightsNode?.getInt(rarity.name.lowercase(),when(rarity) { Rarity.NORMAL->650; Rarity.MAGIC->250; Rarity.RARE->90; Rarity.LEGENDARY->10 }) ?: 0
+        }
+        return ItemRollConfig(bases,affixes,legends,weights,root.getFloat("itemLevelScale",.075f))
     }
 }
