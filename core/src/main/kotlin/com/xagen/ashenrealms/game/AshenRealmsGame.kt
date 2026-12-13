@@ -104,7 +104,7 @@ private class World {
 
 private class Controls : InputAdapter() {
     val move=Vector2()
-    var attack=false; var area=false; var dash=false; var pause=false
+    var attack=false; var area=false; var dash=false; var pause=false; var inventoryToggle=false; var potionUse=false; var townToggle=false
     private var stick=-1; private var button=-1
     private var origin=Vector2(); private var radius=90f; private var w=720f; private var h=1280f
     fun resize(width:Int,height:Int) { w=width.toFloat(); h=height.toFloat(); radius=height*.075f }
@@ -438,7 +438,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         lootSystem.drops.filter { d -> !(hideWhiteLoot && d.item?.rarity==Rarity.NORMAL) && !(hideBlueLoot && d.item?.rarity==Rarity.MAGIC) }.forEach { d ->
             val label=when {
                 d.item!=null -> d.item!!.displayName()
-                d.gold>0 -> "\${d.gold} золота"
+                d.gold>0 -> "${d.gold} золота"
                 d.potion -> "Зелье здоровья"
                 else -> ""
             }
@@ -559,21 +559,21 @@ class AshenRealmsGame : ApplicationAdapter() {
         font.color=Color.WHITE
         font.data.setScale(1.05f)
         font.draw(batch,"ИНВЕНТАРЬ 10×6",w*.06f,h*.86f)
-        font.draw(batch,"Золото: $gold   Зелья: \${potionSystem.count}",w*.53f,h*.86f)
+        font.draw(batch,"Золото: $gold   Зелья: ${potionSystem.count}",w*.53f,h*.86f)
         font.data.setScale(.62f)
         font.draw(batch,"ЭКИПИРОВКА",w*.77f,h*.78f)
         EquipmentSlot.values().forEachIndexed { index,slot ->
             val equipped=equipment.get(slot)
             font.color=if(equipped==null) Color.GRAY else Color.WHITE
-            font.draw(batch,"\${slot.name}: \${equipped?.displayName() ?: "—"}",w*.75f,h*(.73f-index*.047f))
+            font.draw(batch,"${slot.name}: ${equipped?.displayName() ?: "—"}",w*.75f,h*(.73f-index*.047f))
         }
         font.color=Color.WHITE
         val selected=selectedItemId?.let { inventory.get(it) }
         if(selected!=null) {
             font.data.setScale(.68f)
             font.draw(batch,selected.displayName(),w*.06f,h*.25f)
-            font.draw(batch,"Ур. \${selected.itemLevel}  Броня +\${selected.baseArmor.toInt()}  Урон +\${selected.baseDamage.toInt()}",w*.06f,h*.21f)
-            font.draw(batch,selected.affixes.joinToString("  ") { "\${it.name} +\${"%.1f".format(it.value)}" },w*.06f,h*.17f)
+            font.draw(batch,"Ур. ${selected.itemLevel}  Броня +${selected.baseArmor.toInt()}  Урон +${selected.baseDamage.toInt()}",w*.06f,h*.21f)
+            font.draw(batch,selected.affixes.joinToString("  ") { "${it.name} +${"%.1f".format(it.value)}" },w*.06f,h*.17f)
         }
         font.data.setScale(.72f)
         font.draw(batch,"НАДЕТЬ",w*.08f,h*.145f)
