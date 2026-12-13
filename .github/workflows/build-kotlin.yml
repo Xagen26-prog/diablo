@@ -14,6 +14,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
       - name: Build debug APK
         run: gradle :android:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
@@ -30,6 +32,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
       - name: Build desktop application
         run: gradle :lwjgl3:installDist --no-daemon
       - uses: actions/upload-artifact@v4
