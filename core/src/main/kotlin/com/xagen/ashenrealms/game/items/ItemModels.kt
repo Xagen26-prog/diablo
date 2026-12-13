@@ -28,7 +28,7 @@ data class ItemInstance(
     val instanceId:Long, val baseId:String, val name:String, val type:ItemType,
     val rarity:Rarity, val itemLevel:Int, val width:Int, val height:Int,
     val baseDamage:Float, val baseArmor:Float, var affixes:List<ItemAffix>,
-    val legendaryEffect:UniqueEffect = UniqueEffect.NONE, var upgradeLevel:Int = 0
+    val legendaryEffect:UniqueEffect = UniqueEffect.NONE, var upgradeLevel:Int = 0, val legendaryDescription:String = ""
 ) {
     fun total(stat:StatType):Float = affixes.filter { it.stat==stat }.sumOf { it.value.toDouble() }.toFloat()
     fun displayName():String = if(rarity==Rarity.LEGENDARY) name else when(rarity) {
