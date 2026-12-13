@@ -602,7 +602,6 @@ class AshenRealmsGame : ApplicationAdapter() {
         }
         font.color=Color.WHITE
         font.draw(batch,"Урон: "+heroStats.damage.toInt()+"  Броня: "+heroStats.armor.toInt()+"  Крит: "+(heroStats.critChance*100).toInt()+"%",w*.75f,h*.22f)
-        }
         font.data.setScale(.72f)
         font.draw(batch,"НАДЕТЬ",w*.08f,h*.145f)
         font.draw(batch,"ПРОДАТЬ",w*.43f,h*.145f)
