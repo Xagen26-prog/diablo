@@ -621,6 +621,8 @@ class AshenRealmsGame : ApplicationAdapter() {
         button(w*.70f,h*.36f,h*.035f,if(areaCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.7f,.39f,.08f,1f))
         button(w*.87f,h*.43f,h*.035f,if(dashCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.12f,.42f,.7f,1f))
         shapes.color=Color(.1f,.1f,.1f,.8f); shapes.rect(w-56f,h-52f,42f,38f)
+        shapes.color=Color(.12f,.25f,.16f,.95f); shapes.rect(w*.70f,h-52f,42f,38f)
+        shapes.color=Color(.22f,.16f,.07f,.95f); shapes.rect(w*.52f,h-52f,42f,38f)
         shapes.end()
         batch.projectionMatrix=hud.combined; batch.begin()
         font.color=Color.WHITE; font.data.setScale(1f)
@@ -631,6 +633,8 @@ class AshenRealmsGame : ApplicationAdapter() {
         font.draw(batch,"ВИХРЬ",w*.665f,h*.285f)
         font.draw(batch,"РЫВОК",w*.825f,h*.355f)
         font.draw(batch,"II",w-47f,h-27f)
+        font.draw(batch,"СУМКА",w*.695f,h-27f)
+        font.draw(batch,"ЗЕЛЬЕ",w*.515f,h-27f)
         batch.end()
     }
     private fun button(x:Float,y:Float,r:Float,color:Color) {
