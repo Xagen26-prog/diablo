@@ -70,7 +70,7 @@ private class Enemy : Pool.Poolable {
     val pos = Vector2(); val velocity = Vector2()
     var kind = EnemyKind.MELEE; var hp = 40f; var maxHp = 40f
     var speed = 1f; var damage = 5f; var range = 1f; var cooldown = 1f
-    var attackTimer = 0f; var patrolAngle = 0f; var state = AiState.PATROL; var alive = true
+    var attackTimer = 0f; var patrolAngle = 0f; var state = AiState.PATROL; var alive = true; var elite = false
     fun init(x:Float,y:Float,k:EnemyKind,s:EnemyStats) {
         pos.set(x,y); velocity.setZero(); kind=k; hp=s.hp; maxHp=s.hp; speed=s.speed
         damage=s.damage; range=s.range; cooldown=s.cooldown; attackTimer=0f; patrolAngle=0f; state=AiState.PATROL; alive=true; elite=false
