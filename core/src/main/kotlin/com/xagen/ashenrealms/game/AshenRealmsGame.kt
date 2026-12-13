@@ -181,6 +181,8 @@ class AshenRealmsGame : ApplicationAdapter() {
     private var townPanel=TownPanel.HUB
     private var selectedShopItemId:Long?=null
     private var selectedSmithItemId:Long?=null
+    private var hideWhiteLoot=false
+    private var hideBlueLoot=false
     private var areaButton=Vector2(); private var dashButton=Vector2(); private var attackButton=Vector2()
     override fun create() {
         balance=Balance.load(); world=World()
@@ -236,7 +238,7 @@ class AshenRealmsGame : ApplicationAdapter() {
             townOpen=!townOpen; inventoryOpen=false; controls.townToggle=false
             if(townOpen) { townPanel=TownPanel.HUB; merchant.refresh(1) }
         }
-        if(!world.paused&&!world.dead&&!inventoryOpen) update(dt)
+        if(!world.paused&&!world.dead&&!inventoryOpen&&!townOpen) update(dt)
         if(inventoryOpen && Gdx.input.justTouched()) processInventoryTap()
         if(townOpen && Gdx.input.justTouched()) processTownTap()
         ScreenUtils.clear(.035f,.055f,.045f,1f)
@@ -501,6 +503,7 @@ class AshenRealmsGame : ApplicationAdapter() {
             gx>=pos.x && gx<pos.x+item.width && gy>=pos.y && gy<pos.y+item.height
         }
         if(found!=null) selectedItemId=found.instanceId
+        else selectedItemId?.let { inventory.move(it,gx,gy) }
     }
 
     private fun drawInventoryOverlay() {
