@@ -326,5 +326,12 @@
       "effect": "RAGE_ON_HIT",
       "description": "Попадания чаще восполняют ярость."
     }
-  ]
+  ],
+  "rarityWeights": {
+    "normal": 650,
+    "magic": 250,
+    "rare": 90,
+    "legendary": 10
+  },
+  "itemLevelScale": 0.075
 }
