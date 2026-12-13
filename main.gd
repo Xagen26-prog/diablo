@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 
     if spawn_timer <= 0.0 and enemies.size() < MAX_ENEMIES:
         var edge_x := randf_range(-310.0, 310.0)
-        var edge_y := [-500.0, 500.0][randi() % 2]
+        var edge_y: float = [-500.0, 500.0][randi() % 2]
         _spawn_enemy(player_pos + Vector2(edge_x, edge_y))
         spawn_timer = 3.2
 
