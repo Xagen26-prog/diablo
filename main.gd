@@ -371,7 +371,9 @@ func _draw() -> void:
         draw_rect(Rect2(0, 0, 720, 1280), Color(0, 0, 0, 0.76))
         _draw_text("ПУТЕШЕСТВИЕ ОКОНЧЕНО", Vector2(360, 590), 34, Color(1.0, 0.55, 0.35), HORIZONTAL_ALIGNMENT_CENTER)
         draw_rect(Rect2(205, 680, 310, 100), Color(0.24, 0.19, 0.12))
-        _draw_text("ВЫБРАТЬ Гfunc _draw_character_select() -> void:
+        _draw_text("ЗАНОВО", Vector2(360, 742), 22, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+
+func _draw_character_select() -> void:
     # Keep the first screen deliberately simple and reliable on mobile GPUs.
     draw_rect(Rect2(0, 0, 720, 1280), Color(0.035, 0.075, 0.055, 1.0))
     draw_rect(Rect2(0, 0, 720, 300), Color(0.07, 0.14, 0.09, 1.0))
