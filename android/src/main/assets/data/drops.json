@@ -1,0 +1,29 @@
+{
+  "normal_enemy": {
+    "normal": 0.48,
+    "magic": 0.12,
+    "rare": 0.025,
+    "legendary": 0.002,
+    "goldMin": 2,
+    "goldMax": 8,
+    "potion": 0.06
+  },
+  "elite": {
+    "normal": 0.35,
+    "magic": 0.38,
+    "rare": 0.22,
+    "legendary": 0.05,
+    "goldMin": 15,
+    "goldMax": 35,
+    "potion": 0.18
+  },
+  "chest": {
+    "normal": 0.1,
+    "magic": 0.45,
+    "rare": 0.35,
+    "legendary": 0.1,
+    "goldMin": 20,
+    "goldMax": 60,
+    "potion": 0.12
+  }
+}
