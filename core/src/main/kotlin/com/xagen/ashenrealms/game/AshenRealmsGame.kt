@@ -11,6 +11,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.maps.objects.RectangleMapObject
 import com.badlogic.gdx.maps.tiled.TmxMapLoader
+import com.badlogic.gdx.maps.tiled.TiledMap
+import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.Array
@@ -152,6 +154,8 @@ class AshenRealmsGame : ApplicationAdapter() {
     private lateinit var controls:Controls; private lateinit var camera:OrthographicCamera
     private lateinit var shapes:ShapeRenderer; private lateinit var batch:SpriteBatch
     private lateinit var font:BitmapFont
+    private var tiledMap:TiledMap?=null
+    private var mapRenderer:OrthogonalTiledMapRenderer?=null
     private var areaCd=0f; private var dashCd=0f; private val dashDir=Vector2(1f,0f)
     private var areaButton=Vector2(); private var dashButton=Vector2(); private var attackButton=Vector2()
     override fun create() {
@@ -383,5 +387,5 @@ class AshenRealmsGame : ApplicationAdapter() {
         if(::camera.isInitialized) { camera.viewportWidth=20f; camera.viewportHeight=20f*height/width; camera.update() }
         if(::controls.isInitialized) controls.resize(width,height)
     }
-    override fun dispose() { if(::shapes.isInitialized) shapes.dispose(); if(::batch.isInitialized) batch.dispose(); if(::font.isInitialized) font.dispose() }
+    override fun dispose() { if(::shapes.isInitialized) shapes.dispose(); if(::batch.isInitialized) batch.dispose(); if(::font.isInitialized) font.dispose(); mapRenderer?.dispose(); tiledMap?.dispose() }
 }
