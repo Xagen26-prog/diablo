@@ -125,15 +125,14 @@ private class Controls : InputAdapter() {
     }
     override fun touchDown(x:Int,y:Int,p:Int,b:Int):Boolean {
         val sy=h-y
+        if(sy>h*.90f) {
+            when { x>w*.86f -> pause=true; x>w*.69f -> inventoryToggle=true; x>w*.51f -> potionUse=true }
+            return true
+        }
         if(x<w*.48f && sy<h*.48f && stick==-1) { stick=p; origin.set(x.toFloat(),sy); updateStick(x.toFloat(),sy); return true }
         if(x>w*.5f && button==-1) {
             button=p
-            when {
-                x>w*.84f && sy>h*.88f -> pause=true
-                x>w*.80f && sy<h*.28f -> attack=true
-                x>w*.68f && sy<h*.45f -> area=true
-                x>w*.5f && sy<h*.45f -> dash=true
-            }
+            when { x>w*.80f && sy<h*.28f -> attack=true; x>w*.68f && sy<h*.45f -> area=true; x>w*.5f && sy<h*.45f -> dash=true }
             return true
         }
         return false
