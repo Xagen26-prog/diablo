@@ -371,6 +371,7 @@ class AshenRealmsGame : ApplicationAdapter() {
             shapes.color=Color(.78f,.12f,.10f,1f); shapes.rect(e.pos.x-.42f,e.pos.y+.62f,.84f*(e.hp/e.maxHp).coerceIn(0f,1f),.10f)
         }
         shapes.end()
+        drawLootDrops()
         batch.projectionMatrix=camera.combined; batch.begin()
         world.numbers.forEach { n ->
             font.color=if(n.critical) Color.GOLD else Color.WHITE
@@ -379,6 +380,173 @@ class AshenRealmsGame : ApplicationAdapter() {
         }
         font.color=Color.WHITE; font.data.setScale(1f); batch.end()
     }
+
+    private fun drawLootDrops() {
+        shapes.projectionMatrix=camera.combined
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        lootSystem.drops.forEach { d ->
+            val color=when(d.item?.rarity) {
+                Rarity.MAGIC -> Color(0.25f,0.52f,1f,1f)
+                Rarity.RARE -> Color.GOLD
+                Rarity.LEGENDARY -> Color.ORANGE
+                else -> if(d.potion) Color.GREEN else Color.LIGHT_GRAY
+            }
+            shapes.color=Color(.02f,.02f,.02f,.65f)
+            shapes.ellipse(d.position.x-.34f,d.position.y-.18f,.68f,.24f)
+            shapes.color=color
+            shapes.rect(d.position.x-.055f,d.position.y+.10f,.11f,.85f)
+            shapes.circle(d.position.x,d.position.y+.94f+kotlin.math.sin(d.bobPhase)*.07f,.13f)
+        }
+        shapes.end()
+        batch.projectionMatrix=camera.combined
+        batch.begin()
+        lootSystem.drops.forEach { d ->
+            val label=when {
+                d.item!=null -> d.item!!.displayName()
+                d.gold>0 -> "\${d.gold} золота"
+                d.potion -> "Зелье здоровья"
+                else -> ""
+            }
+            font.color=when(d.item?.rarity) {
+                Rarity.MAGIC -> Color(0.35f,.62f,1f,1f)
+                Rarity.RARE -> Color.GOLD
+                Rarity.LEGENDARY -> Color.ORANGE
+                else -> if(d.potion) Color.GREEN else Color.LIGHT_GRAY
+            }
+            font.data.setScale(.55f)
+            if(label.isNotEmpty()) font.draw(batch,label,d.position.x-.55f,d.position.y+1.25f)
+        }
+        font.color=Color.WHITE
+        font.data.setScale(1f)
+        batch.end()
+    }
+
+    private fun tryPickupAtScreen(screenX:Int,screenY:Int) {
+        val point=Vector3(screenX.toFloat(),screenY.toFloat(),0f)
+        camera.unproject(point)
+        val drop=lootSystem.pickupAt(point.x,point.y,1.35f) ?: return
+        if(drop.gold>0) gold+=drop.gold
+        if(drop.potion) potionSystem.add()
+        val item=drop.item
+        if(item!=null && !inventory.add(item)) {
+            lootSystem.drops.add(drop)
+            return
+        }
+        lootSystem.release(drop)
+    }
+
+    private fun processInventoryTap() {
+        val w=Gdx.graphics.width.toFloat()
+        val h=Gdx.graphics.height.toFloat()
+        val x=Gdx.input.x.toFloat()
+        val y=h-Gdx.input.y
+        if(y<h*.20f) {
+            val item=selectedItemId?.let { inventory.get(it) }
+            when {
+                x<w*.38f && item!=null -> {
+                    val slot=when(item.type) {
+                        ItemType.WEAPON -> EquipmentSlot.WEAPON
+                        ItemType.HELMET -> EquipmentSlot.HELMET
+                        ItemType.CHEST -> EquipmentSlot.CHEST
+                        ItemType.GLOVES -> EquipmentSlot.GLOVES
+                        ItemType.BOOTS -> EquipmentSlot.BOOTS
+                        ItemType.BELT -> EquipmentSlot.BELT
+                        ItemType.SHOULDERS -> EquipmentSlot.SHOULDERS
+                        ItemType.AMULET -> EquipmentSlot.AMULET
+                        ItemType.RING -> if(equipment.get(EquipmentSlot.RING_LEFT)==null) EquipmentSlot.RING_LEFT else EquipmentSlot.RING_RIGHT
+                    }
+                    inventory.remove(item.instanceId)
+                    equipment.equip(item,slot)?.let { inventory.add(it) }
+                    heroStats=StatsCalculator.calculate(baseStats,equipment)
+                    world.player.maxHp=heroStats.maxHealth
+                    world.player.hp=world.player.hp.coerceAtMost(world.player.maxHp)
+                    selectedItemId=null
+                }
+                x in (w*.39f)..(w*.68f) && item!=null -> {
+                    gold+=Merchant(itemGenerator).sell(item,gold)
+                    inventory.remove(item.instanceId)
+                    selectedItemId=null
+                }
+                x>w*.69f && item!=null -> {
+                    inventory.remove(item.instanceId)
+                    lootSystem.spawnItem(item,world.player.pos.x,world.player.pos.y)
+                    selectedItemId=null
+                }
+                else -> inventoryOpen=false
+            }
+            return
+        }
+        val cell=min(w*.073f,h*.043f)
+        val gx=((x-w*.05f)/cell).toInt()
+        val gy=((y-h*.29f)/cell).toInt()
+        val found=inventory.items().firstOrNull { item ->
+            val pos=inventory.position(item.instanceId) ?: return@firstOrNull false
+            gx>=pos.x && gx<pos.x+item.width && gy>=pos.y && gy<pos.y+item.height
+        }
+        if(found!=null) selectedItemId=found.instanceId
+    }
+
+    private fun drawInventoryOverlay() {
+        val w=Gdx.graphics.width.toFloat()
+        val h=Gdx.graphics.height.toFloat()
+        val hud=OrthographicCamera()
+        hud.setToOrtho(false,w,h)
+        shapes.projectionMatrix=hud.combined
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        shapes.color=Color(0f,0f,0f,.90f)
+        shapes.rect(w*.025f,h*.12f,w*.95f,h*.78f)
+        val cell=min(w*.073f,h*.043f)
+        val left=w*.05f
+        val bottom=h*.29f
+        for(y in 0 until 6) for(x in 0 until 10) {
+            shapes.color=Color(.18f,.19f,.20f,1f)
+            shapes.rect(left+x*cell,bottom+y*cell,cell-2f,cell-2f)
+        }
+        inventory.items().forEach { item ->
+            val pos=inventory.position(item.instanceId) ?: return@forEach
+            shapes.color=when(item.rarity) {
+                Rarity.NORMAL -> Color.LIGHT_GRAY
+                Rarity.MAGIC -> Color(0.25f,.52f,1f,1f)
+                Rarity.RARE -> Color.GOLD
+                Rarity.LEGENDARY -> Color.ORANGE
+            }
+            shapes.rect(left+pos.x*cell+2f,bottom+pos.y*cell+2f,item.width*cell-5f,item.height*cell-5f)
+            if(selectedItemId==item.instanceId) {
+                shapes.color=Color.WHITE
+                shapes.rect(left+pos.x*cell,bottom+pos.y*cell,item.width*cell-2f,3f)
+            }
+        }
+        shapes.end()
+        batch.projectionMatrix=hud.combined
+        batch.begin()
+        font.color=Color.WHITE
+        font.data.setScale(1.05f)
+        font.draw(batch,"ИНВЕНТАРЬ 10×6",w*.06f,h*.86f)
+        font.draw(batch,"Золото: $gold   Зелья: \${potionSystem.count}",w*.53f,h*.86f)
+        font.data.setScale(.62f)
+        font.draw(batch,"ЭКИПИРОВКА",w*.77f,h*.78f)
+        EquipmentSlot.values().forEachIndexed { index,slot ->
+            val equipped=equipment.get(slot)
+            font.color=if(equipped==null) Color.GRAY else Color.WHITE
+            font.draw(batch,"\${slot.name}: \${equipped?.displayName() ?: "—"}",w*.75f,h*(.73f-index*.047f))
+        }
+        font.color=Color.WHITE
+        val selected=selectedItemId?.let { inventory.get(it) }
+        if(selected!=null) {
+            font.data.setScale(.68f)
+            font.draw(batch,selected.displayName(),w*.06f,h*.25f)
+            font.draw(batch,"Ур. \${selected.itemLevel}  Броня +\${selected.baseArmor.toInt()}  Урон +\${selected.baseDamage.toInt()}",w*.06f,h*.21f)
+            font.draw(batch,selected.affixes.joinToString("  ") { "\${it.name} +\${"%.1f".format(it.value)}" },w*.06f,h*.17f)
+        }
+        font.data.setScale(.72f)
+        font.draw(batch,"НАДЕТЬ",w*.08f,h*.145f)
+        font.draw(batch,"ПРОДАТЬ",w*.43f,h*.145f)
+        font.draw(batch,"ВЫБРОСИТЬ",w*.73f,h*.145f)
+        font.data.setScale(1f)
+        font.color=Color.WHITE
+        batch.end()
+    }
+
     private fun drawActorSprites() {
         batch.projectionMatrix=camera.combined
         batch.begin()
