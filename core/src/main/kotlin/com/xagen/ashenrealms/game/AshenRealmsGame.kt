@@ -83,7 +83,7 @@ private class DamageNumber : Pool.Poolable {
     override fun reset() { pos.setZero(); value=0; life=.8f; critical=false }
 }
 private class Player {
-    val pos=Vector2(16f,12f); val velocity=Vector2()
+    val pos=Vector2(40f,28f); val velocity=Vector2()
     var hp=100f; var maxHp=100f; var rage=0f; var maxRage=100f
     var attackTimer=0f; var invulnerable=0f; var state=ActorState.IDLE
 }
@@ -92,11 +92,11 @@ private class World {
     val enemies=Array<Enemy>(); val numbers=Array<DamageNumber>(); val walls=Array<Rectangle>()
     val enemyPool=object:Pool<Enemy>(24,80) { override fun newObject()=Enemy() }
     val numberPool=object:Pool<DamageNumber>(32,128) { override fun newObject()=DamageNumber() }
-    var width=40f; var height=28f; var paused=false; var dead=false
+    var width=80f; var height=56f; var paused=false; var dead=false
     fun reset() {
         enemies.forEach { enemyPool.free(it) }; enemies.clear()
         numbers.forEach { numberPool.free(it) }; numbers.clear()
-        player.pos.set(16f,12f); player.velocity.setZero(); player.hp=player.maxHp
+        player.pos.set(40f,28f); player.velocity.setZero(); player.hp=player.maxHp
         player.rage=0f; player.attackTimer=0f; player.invulnerable=0f; player.state=ActorState.IDLE
         paused=false; dead=false
     }
@@ -164,6 +164,9 @@ class AshenRealmsGame : ApplicationAdapter() {
     private lateinit var shapes:ShapeRenderer; private lateinit var batch:SpriteBatch
     private lateinit var font:BitmapFont
     private var warriorTexture:Texture?=null
+    private var skeletonTexture:Texture?=null
+    private val forestTrees=mutableListOf<Vector2>()
+    private val forestRocks=mutableListOf<Vector2>()
     private val enemyTextures=mutableMapOf<EnemyKind,Texture>()
     private var tiledMap:TiledMap?=null
     private var mapRenderer:OrthogonalTiledMapRenderer?=null
@@ -186,7 +189,7 @@ class AshenRealmsGame : ApplicationAdapter() {
     private var selectedShopItemId:Long?=null
     private var selectedSmithItemId:Long?=null
     private var hitCounter=0
-    private val chestPosition=Vector2(33f,23f)
+    private val chestPosition=Vector2(65f,45f)
     private var chestOpened=false
     private var hideWhiteLoot=false
     private var hideBlueLoot=false
@@ -201,17 +204,18 @@ class AshenRealmsGame : ApplicationAdapter() {
         potionSystem=PotionSystem(balance.potionCooldown,balance.potionHealFraction)
         heroStats=StatsCalculator.calculate(baseStats,equipment)
         world.player.hp=balance.hp; world.player.maxHp=balance.hp; world.player.maxRage=balance.maxRage
-        loadTiledCollision(); spawnEnemies()
+        loadForestDecor(); loadTiledCollision(); spawnEnemies()
         controls=Controls(); Gdx.input.inputProcessor=controls
         camera=OrthographicCamera(20f,20f*Gdx.graphics.height/Gdx.graphics.width)
         camera.position.set(world.player.pos.x,world.player.pos.y,0f)
-        shapes=ShapeRenderer(); batch=SpriteBatch(); font=BitmapFont()
+        shapes=ShapeRenderer(); batch=SpriteBatch(); font=try { BitmapFont(Gdx.files.internal("fonts/russian.fnt")) } catch (_:Exception) { BitmapFont() }
         loadCharacterSprites()
         resize(Gdx.graphics.width,Gdx.graphics.height)
     }
     private fun loadCharacterSprites() {
         fun load(path:String):Texture? = try { Texture(Gdx.files.internal(path)).also { it.setFilter(Texture.TextureFilter.Linear,Texture.TextureFilter.Linear) } } catch (_:Exception) { null }
         warriorTexture=load("sprites/warrior.png")
+        skeletonTexture=load("sprites/skeleton.png")
         load("sprites/orc.png")?.let { enemyTextures[EnemyKind.MELEE]=it }
         load("sprites/necromancer.png")?.let { enemyTextures[EnemyKind.RANGED]=it }
         load("sprites/wolf.png")?.let { enemyTextures[EnemyKind.FAST]=it }
@@ -222,22 +226,20 @@ class AshenRealmsGame : ApplicationAdapter() {
             map.layers.get("collision")?.objects?.forEach { obj ->
                 if(obj is RectangleMapObject) {
                     val r=obj.rectangle
-                    world.walls.add(Rectangle(r.x/32f,(896f-r.y-r.height)/32f,r.width/32f,r.height/32f))
+                    world.walls.add(Rectangle(r.x/16f,(896f-r.y-r.height)/16f,r.width/16f,r.height/16f))
                 }
             }
             map.dispose()
         } catch(_:Exception) {
-            world.walls.add(Rectangle(8f,8f,2f,6f)); world.walls.add(Rectangle(22f,15f,7f,1.2f))
+            world.walls.add(Rectangle(16f,16f,2f,6f)); world.walls.add(Rectangle(44f,30f,7f,1.2f))
         }
     }
     private fun spawnEnemies() {
-        val placements=listOf(Triple(EnemyKind.MELEE,21f,12f),Triple(EnemyKind.MELEE,25f,17f),
-            Triple(EnemyKind.RANGED,11f,18f),Triple(EnemyKind.RANGED,29f,8f),
-            Triple(EnemyKind.FAST,19f,21f),Triple(EnemyKind.FAST,8f,10f))
+        val placements=listOf(Triple(EnemyKind.MELEE,24f,22f),Triple(EnemyKind.MELEE,53f,36f),Triple(EnemyKind.MELEE,65f,17f),Triple(EnemyKind.RANGED,18f,42f),Triple(EnemyKind.RANGED,61f,47f),Triple(EnemyKind.RANGED,31f,12f),Triple(EnemyKind.FAST,28f,47f),Triple(EnemyKind.FAST,56f,24f),Triple(EnemyKind.FAST,12f,19f),Triple(EnemyKind.MELEE,43f,9f),Triple(EnemyKind.RANGED,72f,31f),Triple(EnemyKind.FAST,70f,9f))
         placements.forEachIndexed { index, (kind,x,y) ->
             val stats=balance.enemies[kind] ?: EnemyStats(35f,1.4f,6f,1.2f,1.2f)
             world.enemyPool.obtain().also {
-                val elite=index==5
+                val elite=index==11
                 it.init(x,y,kind,if(elite) stats.copy(hp=stats.hp*2.5f,damage=stats.damage*1.35f) else stats)
                 it.elite=elite
                 world.enemies.add(it)
@@ -388,18 +390,62 @@ class AshenRealmsGame : ApplicationAdapter() {
         val it=world.numbers.iterator()
         while(it.hasNext()) { val n=it.next(); n.life-=dt; n.pos.y+=dt*.8f; if(n.life<=0f) { world.numberPool.free(n); it.remove() } }
     }
+
+    private fun loadForestDecor() {
+        val random=Random(731942)
+        repeat(210) {
+            val x=random.nextFloat()*world.width
+            val y=random.nextFloat()*world.height
+            if(Vector2(x,y).dst(40f,28f)>7.5f) forestTrees.add(Vector2(x,y))
+        }
+        repeat(95) {
+            val x=random.nextFloat()*world.width
+            val y=random.nextFloat()*world.height
+            if(Vector2(x,y).dst(40f,28f)>5f) forestRocks.add(Vector2(x,y))
+        }
+    }
+    private fun drawForestDecor() {
+        forestRocks.forEachIndexed { i,p ->
+            shapes.color=Color(.035f,.055f,.035f,.8f)
+            shapes.ellipse(p.x-.48f,p.y-.18f,.96f,.38f)
+            shapes.color=if(i%3==0) Color(.34f,.36f,.31f,1f) else Color(.25f,.30f,.25f,1f)
+            shapes.circle(p.x,p.y,.24f+(i%3)*.035f)
+            shapes.color=Color(.43f,.46f,.39f,1f)
+            shapes.circle(p.x-.07f,p.y+.08f,.10f)
+        }
+        forestTrees.forEachIndexed { i,p ->
+            val size=.46f+(i%4)*.08f
+            shapes.color=Color(.035f,.06f,.035f,.8f)
+            shapes.ellipse(p.x-size,p.y-size*.30f,size*2f,size*.65f)
+            shapes.color=Color(.25f,.15f,.085f,1f)
+            shapes.rect(p.x-.09f,p.y-.10f,.18f,.62f)
+            shapes.color=when(i%4) {
+                0 -> Color(.075f,.25f,.095f,1f)
+                1 -> Color(.10f,.31f,.12f,1f)
+                2 -> Color(.14f,.34f,.13f,1f)
+                else -> Color(.08f,.22f,.09f,1f)
+            }
+            shapes.circle(p.x,p.y+.48f,size)
+            shapes.circle(p.x-size*.48f,p.y+.37f,size*.68f)
+            shapes.circle(p.x+size*.48f,p.y+.39f,size*.68f)
+            shapes.color=Color(.24f,.43f,.18f,1f)
+            shapes.circle(p.x-.12f,p.y+.62f,size*.34f)
+        }
+    }
+
     private fun drawWorld() {
         shapes.projectionMatrix=camera.combined
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         shapes.color=Color(.13f,.21f,.13f,1f); shapes.rect(0f,0f,world.width,world.height)
-        for(x in 0 until 40) for(y in 0 until 28) if((x+y)%2==0) {
+        for(x in 0 until world.width.toInt()) for(y in 0 until world.height.toInt()) if((x+y)%2==0) {
             shapes.color=Color(.15f,.24f,.15f,1f); shapes.rect(x.toFloat(),y.toFloat(),.98f,.98f)
         }
-        for(i in 0 until 60) {
-            val x=((i*37)%397)/10f+.3f; val y=((i*61)%277)/10f+.3f
+        for(i in 0 until 220) {
+            val x=((i*37)%797)/10f+.3f; val y=((i*61)%557)/10f+.3f
             shapes.color=if(i%3==0) Color(.22f,.31f,.16f,1f) else Color(.18f,.27f,.15f,1f)
             shapes.circle(x,y,.10f)
         }
+        drawForestDecor()
         world.walls.forEach { r ->
             shapes.color=Color(.24f,.18f,.12f,1f); shapes.rect(r.x,r.y,r.width,r.height)
             shapes.color=Color(.36f,.28f,.18f,1f); shapes.rect(r.x,r.y+r.height-.12f,r.width,.12f)
@@ -770,7 +816,7 @@ class AshenRealmsGame : ApplicationAdapter() {
         batch.begin()
         world.enemies.forEach { e ->
             if(e.alive) {
-                val texture=enemyTextures[e.kind]
+                val texture=if(e.elite) skeletonTexture else enemyTextures[e.kind]
                 if(texture!=null) {
                     val size=when(e.kind) { EnemyKind.MELEE -> 1.55f; EnemyKind.RANGED -> 1.48f; EnemyKind.FAST -> 1.38f }
                     batch.draw(texture,e.pos.x-size/2f,e.pos.y-.28f,size,size*1.2f)
@@ -829,12 +875,12 @@ class AshenRealmsGame : ApplicationAdapter() {
         shapes.color=Color(.78f,.12f,.12f,1f); shapes.rect(24f,h-54f,w*.31f*(world.player.hp/world.player.maxHp).coerceIn(0f,1f),20f)
         shapes.color=Color(.10f,.10f,.10f,1f); shapes.rect(24f,h-69f,w*.31f,7f)
         shapes.color=Color(.95f,.52f,.08f,1f); shapes.rect(24f,h-69f,w*.31f*(world.player.rage/world.player.maxRage).coerceIn(0f,1f),7f)
-        val stick=h*.075f
+        val stick=h*.064f
         shapes.color=Color(.12f,.14f,.17f,.72f); shapes.circle(w*.18f,h*.18f,stick)
         shapes.color=Color(.58f,.62f,.66f,.78f); shapes.circle(w*.18f+controls.move.x*stick*.55f,h*.18f+controls.move.y*stick*.55f,stick*.34f)
-        button(w*.86f,h*.20f,h*.047f,Color(.72f,.13f,.12f,1f))
-        button(w*.70f,h*.36f,h*.035f,if(areaCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.7f,.39f,.08f,1f))
-        button(w*.87f,h*.43f,h*.035f,if(dashCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.12f,.42f,.7f,1f))
+        button(w*.86f,h*.20f,h*.038f,Color(.72f,.13f,.12f,1f))
+        button(w*.70f,h*.36f,h*.029f,if(areaCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.7f,.39f,.08f,1f))
+        button(w*.87f,h*.43f,h*.029f,if(dashCd>0f||world.player.rage<balance.rageCost) Color.DARK_GRAY else Color(.12f,.42f,.7f,1f))
         shapes.color=Color(.1f,.1f,.1f,.8f); shapes.rect(w-56f,h-52f,42f,38f)
         shapes.color=Color(.12f,.25f,.16f,.95f); shapes.rect(w*.70f,h-52f,42f,38f)
         shapes.color=Color(.22f,.16f,.07f,.95f); shapes.rect(w*.52f,h-52f,42f,38f)
@@ -872,5 +918,5 @@ class AshenRealmsGame : ApplicationAdapter() {
         if(::camera.isInitialized) { camera.viewportWidth=20f; camera.viewportHeight=20f*height/width; camera.update() }
         if(::controls.isInitialized) controls.resize(width,height)
     }
-    override fun dispose() { if(::shapes.isInitialized) shapes.dispose(); if(::batch.isInitialized) batch.dispose(); if(::font.isInitialized) font.dispose(); warriorTexture?.dispose(); enemyTextures.values.forEach { it.dispose() }; mapRenderer?.dispose(); tiledMap?.dispose() }
+    override fun dispose() { if(::shapes.isInitialized) shapes.dispose(); if(::batch.isInitialized) batch.dispose(); if(::font.isInitialized) font.dispose(); warriorTexture?.dispose(); skeletonTexture?.dispose(); enemyTextures.values.forEach { it.dispose() }; mapRenderer?.dispose(); tiledMap?.dispose() }
 }
