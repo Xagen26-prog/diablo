@@ -1,0 +1,330 @@
+{
+  "baseItems": [
+    {
+      "id": "iron_sword",
+      "name": "Клинок дозорного",
+      "type": "WEAPON",
+      "minLevel": 1,
+      "width": 2,
+      "height": 3,
+      "damage": 8,
+      "affixes": [
+        "strength",
+        "dexterity",
+        "crit",
+        "attack_speed",
+        "weapon_damage",
+        "life_hit"
+      ]
+    },
+    {
+      "id": "war_axe",
+      "name": "Секира раскола",
+      "type": "WEAPON",
+      "minLevel": 8,
+      "width": 2,
+      "height": 3,
+      "damage": 14,
+      "affixes": [
+        "strength",
+        "crit",
+        "attack_speed",
+        "weapon_damage",
+        "life_hit"
+      ]
+    },
+    {
+      "id": "scout_helm",
+      "name": "Шлем следопыта",
+      "type": "HELMET",
+      "minLevel": 1,
+      "width": 2,
+      "height": 1,
+      "armor": 5,
+      "affixes": [
+        "strength",
+        "dexterity",
+        "vitality",
+        "armor",
+        "fire_res",
+        "cold_res",
+        "lightning_res",
+        "poison_res",
+        "max_health"
+      ]
+    },
+    {
+      "id": "plate_chest",
+      "name": "Кираса стража",
+      "type": "CHEST",
+      "minLevel": 1,
+      "width": 2,
+      "height": 3,
+      "armor": 12,
+      "affixes": [
+        "strength",
+        "vitality",
+        "armor",
+        "fire_res",
+        "cold_res",
+        "lightning_res",
+        "poison_res",
+        "max_health"
+      ]
+    },
+    {
+      "id": "iron_gloves",
+      "name": "Перчатки кузнеца",
+      "type": "GLOVES",
+      "minLevel": 1,
+      "width": 2,
+      "height": 1,
+      "armor": 4,
+      "affixes": [
+        "strength",
+        "dexterity",
+        "attack_speed",
+        "crit",
+        "armor"
+      ]
+    },
+    {
+      "id": "trail_boots",
+      "name": "Сапоги странника",
+      "type": "BOOTS",
+      "minLevel": 1,
+      "width": 2,
+      "height": 2,
+      "armor": 4,
+      "affixes": [
+        "dexterity",
+        "vitality",
+        "attack_speed",
+        "armor",
+        "max_health"
+      ]
+    },
+    {
+      "id": "leather_belt",
+      "name": "Пояс выжившего",
+      "type": "BELT",
+      "minLevel": 1,
+      "width": 2,
+      "height": 1,
+      "armor": 3,
+      "affixes": [
+        "strength",
+        "vitality",
+        "armor",
+        "max_health",
+        "life_hit"
+      ]
+    },
+    {
+      "id": "ranger_pauldron",
+      "name": "Наплечники дозора",
+      "type": "SHOULDERS",
+      "minLevel": 4,
+      "width": 2,
+      "height": 2,
+      "armor": 7,
+      "affixes": [
+        "strength",
+        "dexterity",
+        "vitality",
+        "armor",
+        "fire_res",
+        "cold_res"
+      ]
+    },
+    {
+      "id": "amber_amulet",
+      "name": "Янтарный амулет",
+      "type": "AMULET",
+      "minLevel": 1,
+      "width": 1,
+      "height": 2,
+      "affixes": [
+        "strength",
+        "dexterity",
+        "intelligence",
+        "crit",
+        "attack_speed",
+        "life_hit"
+      ]
+    },
+    {
+      "id": "copper_ring",
+      "name": "Медное кольцо",
+      "type": "RING",
+      "minLevel": 1,
+      "width": 1,
+      "height": 1,
+      "affixes": [
+        "strength",
+        "dexterity",
+        "intelligence",
+        "crit",
+        "attack_speed",
+        "life_hit",
+        "max_health"
+      ]
+    }
+  ],
+  "affixes": [
+    {
+      "id": "strength",
+      "name": "Сила",
+      "stat": "STRENGTH",
+      "minPerLevel": 0.4,
+      "maxPerLevel": 1
+    },
+    {
+      "id": "dexterity",
+      "name": "Ловкость",
+      "stat": "DEXTERITY",
+      "minPerLevel": 0.4,
+      "maxPerLevel": 1
+    },
+    {
+      "id": "intelligence",
+      "name": "Интеллект",
+      "stat": "INTELLIGENCE",
+      "minPerLevel": 0.4,
+      "maxPerLevel": 1
+    },
+    {
+      "id": "vitality",
+      "name": "Живучесть",
+      "stat": "VITALITY",
+      "minPerLevel": 0.5,
+      "maxPerLevel": 1.2
+    },
+    {
+      "id": "crit",
+      "name": "Шанс критического удара",
+      "stat": "CRIT_CHANCE",
+      "minPerLevel": 0.12,
+      "maxPerLevel": 0.32
+    },
+    {
+      "id": "attack_speed",
+      "name": "Скорость атаки",
+      "stat": "ATTACK_SPEED",
+      "minPerLevel": 0.12,
+      "maxPerLevel": 0.28
+    },
+    {
+      "id": "armor",
+      "name": "Броня",
+      "stat": "ARMOR",
+      "minPerLevel": 1.2,
+      "maxPerLevel": 2.8
+    },
+    {
+      "id": "fire_res",
+      "name": "Сопротивление огню",
+      "stat": "FIRE_RES",
+      "minPerLevel": 0.5,
+      "maxPerLevel": 1.5
+    },
+    {
+      "id": "cold_res",
+      "name": "Сопротивление холоду",
+      "stat": "COLD_RES",
+      "minPerLevel": 0.5,
+      "maxPerLevel": 1.5
+    },
+    {
+      "id": "lightning_res",
+      "name": "Сопротивление молнии",
+      "stat": "LIGHTNING_RES",
+      "minPerLevel": 0.5,
+      "maxPerLevel": 1.5
+    },
+    {
+      "id": "poison_res",
+      "name": "Сопротивление яду",
+      "stat": "POISON_RES",
+      "minPerLevel": 0.5,
+      "maxPerLevel": 1.5
+    },
+    {
+      "id": "weapon_damage",
+      "name": "Урон оружия",
+      "stat": "WEAPON_DAMAGE",
+      "minPerLevel": 0.8,
+      "maxPerLevel": 2
+    },
+    {
+      "id": "life_hit",
+      "name": "Жизнь за удар",
+      "stat": "LIFE_ON_HIT",
+      "minPerLevel": 0.05,
+      "maxPerLevel": 0.15
+    },
+    {
+      "id": "max_health",
+      "name": "Максимальное здоровье",
+      "stat": "MAX_HEALTH",
+      "minPerLevel": 1.5,
+      "maxPerLevel": 4
+    }
+  ],
+  "legendaries": [
+    {
+      "id": "storm_fang",
+      "baseId": "iron_sword",
+      "name": "Клык грозы",
+      "minLevel": 5,
+      "damageBonus": 4,
+      "effect": "LIGHTNING_EVERY_FIFTH_HIT",
+      "description": "Каждый пятый удар вызывает дополнительный разряд молнии."
+    },
+    {
+      "id": "heartwood",
+      "baseId": "plate_chest",
+      "name": "Кираса живого дуба",
+      "minLevel": 8,
+      "armorBonus": 8,
+      "effect": "HEAL_ON_ELITE_KILL",
+      "description": "Победа над элитным врагом восстанавливает часть здоровья."
+    },
+    {
+      "id": "whirlwind_edge",
+      "baseId": "war_axe",
+      "name": "Кромка вихря",
+      "minLevel": 12,
+      "damageBonus": 7,
+      "effect": "WHIRLWIND_ECHO",
+      "description": "Умение Вихрь оставляет повторную волну урона."
+    },
+    {
+      "id": "ember_stride",
+      "baseId": "trail_boots",
+      "name": "Поступь углей",
+      "minLevel": 10,
+      "armorBonus": 3,
+      "effect": "DASH_BURN",
+      "description": "Рывок оставляет за героем огненный след."
+    },
+    {
+      "id": "red_malice",
+      "baseId": "copper_ring",
+      "name": "Кольцо алой злобы",
+      "minLevel": 15,
+      "damageBonus": 2,
+      "effect": "CRITICAL_BLEED",
+      "description": "Критические удары накладывают кровотечение."
+    },
+    {
+      "id": "war_oath",
+      "baseId": "amber_amulet",
+      "name": "Клятва павших",
+      "minLevel": 18,
+      "damageBonus": 3,
+      "effect": "RAGE_ON_HIT",
+      "description": "Попадания чаще восполняют ярость."
+    }
+  ]
+}
