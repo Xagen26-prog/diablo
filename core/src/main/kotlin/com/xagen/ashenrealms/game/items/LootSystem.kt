@@ -5,7 +5,7 @@ import com.badlogic.gdx.utils.Array
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.JsonReader
 import com.badlogic.gdx.Gdx
-import java.util.Random
+import kotlin.random.Random
 
 enum class LootSource { NORMAL_ENEMY, ELITE, CHEST }
 class GroundDrop:Pool.Poolable {
