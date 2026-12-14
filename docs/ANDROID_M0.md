@@ -1,24 +1,22 @@
 # Android build integration — M0
 
-Status: **project integration is not complete**. The native CMake target exists, but this repository does not yet contain a complete Gradle application, SDL Android Java glue, or a verified APK.
+Status: **Android packaging is wired into CI, but the APK build and device launch are not yet verified.**
 
-## SDL3's supported Android layout
+## SDL3 Android project
 
-SDL3's official Android guide recommends starting from the `android-project` directory in the SDL source tree. That project supplies the Java Activity and JNI glue SDL needs. The Gradle app must point its external CMake build at this repository's top-level `CMakeLists.txt`, and the Android native target must be a shared library named `main`.
+The CI workflow downloads the official SDL3 `android-project` template for SDL 3.2.28. This supplies the Java Activity and JNI glue needed by SDL on Android. The workflow configures the app module to build this repository's top-level CMake project and creates an `arm64-v8a` debug APK.
 
 Official guide: https://wiki.libsdl.org/SDL3/README-android
 
-## Current native configuration
+## Native configuration
 
-The top-level CMake file switches to an Android shared-library target named `main`, uses GLESv3, and compiles the same engine source files as desktop.
+The top-level CMake file creates an Android shared-library target named `main`, uses OpenGL ES 3, and compiles the engine sources for Android. The Android workflow installs CMake 3.24.0 to satisfy the repository's `cmake_minimum_required(VERSION 3.24)`.
 
-## Remaining Android tasks
+## Verification still required
 
-1. Add the official SDL3 Android project template, including its Gradle wrapper and SDL Java/JNI glue.
-2. Configure its app module to use this repository's top-level CMake file.
-3. Set the application ID, display name, minimum SDK, and supported ABIs.
-4. Build a debug APK for `arm64-v8a` with a known Android SDK/NDK installation.
-5. Install and launch on a physical Android device.
-6. Verify pause/resume, rotation/resize, touch input, and graphics-context restoration.
+1. Confirm that GitHub Actions starts the Windows and Android jobs.
+2. Resolve any compiler, Gradle, or packaging errors reported by those jobs.
+3. Download and install the debug APK on a physical Android device.
+4. Verify startup, pause/resume, rotation/resize, touch input, and graphics-context restoration.
 
-Do not treat the presence of the native CMake target as proof that an APK can already be built. An APK build and device launch must be observed before marking Android M0 complete.
+Do not treat the presence of the workflow or native CMake target as proof that an APK can already be built. An APK artifact and a successful device launch must be observed before marking Android M0 complete.
