@@ -41,7 +41,8 @@ bool SpriteRenderer::Initialize(const SpriteAtlas& atlas) {
     const char* vertexSource =
         "#version 330 core\nlayout(location=0) in vec2 aPos; "
         "layout(location=1) in vec2 aUv; out vec2 vUv; "
-        "void main(){ gl_Position=vec4(aPos,0.0,1.0); vUv=aUv; }";
+        "uniform float uCameraX; uniform float uCameraY; uniform float uZoom; "
+        "void main(){ vec2 p=(aPos-vec2(uCameraX,uCameraY))*uZoom; gl_Position=vec4(p,0.0,1.0); vUv=aUv; }";
     const char* fragmentSource =
         "#version 330 core\nin vec2 vUv; uniform sampler2D uAtlas; "
         "out vec4 color; void main(){ color=texture(uAtlas,vUv); }";
