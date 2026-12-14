@@ -4,7 +4,7 @@
 
 #include <algorithm>
 #include <array>
-#include <filesystem>
+#include <filesystem>\n#include <cmath>
 
 namespace ashen {
 int Engine::Run() {
@@ -67,14 +67,34 @@ int Engine::Run() {
 }
 
 void Engine::Update(const double deltaSeconds) {
-    elapsedSeconds_ += static_cast<float>(deltaSeconds);
+    const float dt = static_cast<float>(std::min(deltaSeconds, 0.05));
+    elapsedSeconds_ += dt;
+    const bool* keys = SDL_GetKeyboardState(nullptr);
+    float moveX = 0.0F;
+    float moveY = 0.0F;
+    if (keys[SDL_SCANCODE_A] || keys[SDL_SCANCODE_LEFT]) moveX -= 1.0F;
+    if (keys[SDL_SCANCODE_D] || keys[SDL_SCANCODE_RIGHT]) moveX += 1.0F;
+    if (keys[SDL_SCANCODE_W] || keys[SDL_SCANCODE_UP]) moveY += 1.0F;
+    if (keys[SDL_SCANCODE_S] || keys[SDL_SCANCODE_DOWN]) moveY -= 1.0F;
+    const float length = std::sqrt(moveX * moveX + moveY * moveY);
+    playerMoving_ = length > 0.0F;
+    if (playerMoving_) {
+        moveX /= length;
+        moveY /= length;
+        constexpr float moveSpeed = 0.78F;
+        playerX_ += moveX * moveSpeed * dt;
+        playerY_ += moveY * moveSpeed * dt;
+    }
+    const float follow = 1.0F - std::exp(-5.5F * dt);
+    cameraX_ += (playerX_ - cameraX_) * follow;
+    cameraY_ += (playerY_ - cameraY_) * follow;
 }
 
 void Engine::Render() {
     int width = 0;
     int height = 0;
     SDL_GetWindowSizeInPixels(platform_.Window(), &width, &height);
-    forestScene_.Render(width, height, elapsedSeconds_);
+    constexpr float cameraZoom = 1.0F;\n    forestScene_.Render(width, height, elapsedSeconds_, cameraX_, cameraY_, cameraZoom);\n    spriteRenderer_.SetCamera(cameraX_, cameraY_, cameraZoom);
     // Temporary screen-space forest props. Draw far objects first and
     // near objects last, using their ground-contact Y as the depth key.
     struct ForestProp {
@@ -85,7 +105,7 @@ void Engine::Render() {
         float width;
         float height;
     };
-    std::array<ForestProp, 5> props{{
+    std::array<ForestProp, 6> props{{
         {0, 0, -0.92F,  0.02F, 0.34F, 0.50F},
         {1, 0, -0.48F,  0.18F, 0.30F, 0.44F},
         {2, 0,  0.48F,  0.10F, 0.34F, 0.50F},
