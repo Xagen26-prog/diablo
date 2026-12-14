@@ -22,6 +22,8 @@ PFNGLVERTEXATTRIBPOINTERPROC VertexAttribPointer = nullptr;
 PFNGLUSEPROGRAMPROC UseProgram = nullptr;
 PFNGLGETUNIFORMLOCATIONPROC GetUniformLocation = nullptr;
 PFNGLUNIFORM1FPROC Uniform1f = nullptr;
+PFNGLUNIFORM1IPROC Uniform1i = nullptr;
+PFNGLBUFFERSUBDATAPROC BufferSubData = nullptr;
 PFNGLDELETEBUFFERSPROC DeleteBuffers = nullptr;
 PFNGLDELETEVERTEXARRAYSPROC DeleteVertexArrays = nullptr;
 PFNGLDELETEPROGRAMPROC DeleteProgram = nullptr;
@@ -47,6 +49,8 @@ bool LoadFunctions() {
     ASHEN_LOAD_GL(UseProgram);
     ASHEN_LOAD_GL(GetUniformLocation);
     ASHEN_LOAD_GL(Uniform1f);
+    ASHEN_LOAD_GL(Uniform1i);
+    ASHEN_LOAD_GL(BufferSubData);
     ASHEN_LOAD_GL(DeleteBuffers);
     ASHEN_LOAD_GL(DeleteVertexArrays);
     ASHEN_LOAD_GL(DeleteProgram);
