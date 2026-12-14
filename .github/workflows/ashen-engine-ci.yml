@@ -78,6 +78,12 @@ jobs:
               }
           }
           EOF
+          cat > android-project/app/src/main/res/values/strings.xml <<'EOF'
+          <resources>
+              <string name="app_name">Пепельные земли</string>
+          </resources>
+          EOF
+          sed -i 's/0x00020000/0x00030000/' android-project/app/src/main/AndroidManifest.xml
       - name: Build Android debug APK
         working-directory: android-project
         run: ./gradlew --no-daemon assembleDebug -PBUILD_WITH_CMAKE=1
