@@ -1,0 +1,106 @@
+name: Ashen Engine CI
+
+on:
+  push:
+    branches: [ashen-engine-foundation]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DASHEN_FETCH_SDL=ON -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build build --config Debug --parallel
+
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Ashen Engine
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android NDK and CMake
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.31.0"
+      - name: Prepare official SDL3 Android project
+        shell: bash
+        run: |
+          git clone --depth 1 --branch release-3.2.28 https://github.com/libsdl-org/SDL.git /tmp/SDL
+          cp -a /tmp/SDL/android-project ./android-project
+          mkdir -p android-project/app/src/main/assets/sprites
+          cp assets/sprites/forest_atlas.svg android-project/app/src/main/assets/sprites/forest_atlas.svg
+          cat > android-project/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'org.libsdl.app'
+              compileSdk 35
+              ndkVersion '28.2.13676358'
+
+              defaultConfig {
+                  applicationId 'com.ashenrealms.ashenengine'
+                  minSdk 21
+                  targetSdk 35
+                  versionCode 1
+                  versionName '0.1.0'
+                  ndk {
+                      abiFilters 'arm64-v8a'
+                  }
+                  externalNativeBuild {
+                      cmake {
+                          arguments '-DANDROID_PLATFORM=android-21', '-DASHEN_FETCH_SDL=ON'
+                      }
+                  }
+              }
+
+              externalNativeBuild {
+                  cmake {
+                      path '../../CMakeLists.txt'
+                      version '3.31.0'
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+          cat > android-project/app/src/main/res/values/strings.xml <<'EOF'
+          <resources>
+              <string name="app_name">Пепельные земли</string>
+          </resources>
+          EOF
+          sed -i 's/0x00020000/0x00030000/' android-project/app/src/main/AndroidManifest.xml
+      - name: Build Android debug APK
+        working-directory: android-project
+        run: ./gradlew --no-daemon assembleDebug -PBUILD_WITH_CMAKE=1
+      - name: Verify sprite atlas is packaged in APK
+        working-directory: android-project
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          unzip -l "$APK" | grep -F "assets/sprites/forest_atlas.svg"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashen-engine-android-debug
+          path: android-project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

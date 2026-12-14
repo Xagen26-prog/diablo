@@ -1,0 +1,11 @@
+/build/
+/out/
+/cmake-build-*/
+/.gradle/
+/.idea/
+/.vscode/
+*.user
+*.suo
+*.log
+local.properties
+.DS_Store
