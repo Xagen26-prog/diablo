@@ -9,8 +9,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(ANDROID)
-    # SDL's Android activity loads libSDL3.so at runtime, so the shared
-    # library must be built and packaged alongside libmain.so.
     set(SDL_SHARED ON CACHE BOOL "" FORCE)
     set(SDL_STATIC OFF CACHE BOOL "" FORCE)
     set(SDL_TESTS OFF CACHE BOOL "" FORCE)
@@ -44,6 +42,7 @@ set(ASHEN_ENGINE_SOURCES
     engine/core/Engine.cpp
     engine/render/ForestScene.cpp
     engine/render/GlApi.cpp
+    engine/render/SpriteAtlas.cpp
     engine/core/Log.cpp
     engine/platform/SdlPlatform.cpp
 )
@@ -60,9 +59,14 @@ else()
     target_compile_definitions(ashen_engine PRIVATE ASHEN_PLATFORM_DESKTOP=1)
     find_package(OpenGL REQUIRED)
     target_link_libraries(ashen_engine PRIVATE SDL3::SDL3 OpenGL::GL)
+    add_custom_command(TARGET ashen_engine POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${CMAKE_SOURCE_DIR}/assets" "$<TARGET_FILE_DIR:ashen_engine>/assets"
+        VERBATIM
+    )
 endif()
 
-target_include_directories(${ASHEN_APP_TARGET} PRIVATE engine)
+target_include_directories(${ASHEN_APP_TARGET} PRIVATE engine third_party/nanosvg)
 if(NOT ANDROID)
     target_link_libraries(${ASHEN_APP_TARGET} PRIVATE SDL3::SDL3)
 endif()
