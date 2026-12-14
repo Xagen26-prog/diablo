@@ -281,7 +281,13 @@ void ForestScene::Render(int width, int height, float timeSeconds, float cameraX
     glClear(GL_COLOR_BUFFER_BIT);
     glUseProgram(program_);
     const GLint timeLocation = glGetUniformLocation(program_, "uTime");
-    if (timeLocation >= 0) glUniform1f(timeLocation, timeSeconds);\n    const GLint cameraXLocation = glGetUniformLocation(program_, "uCameraX");\n    const GLint cameraYLocation = glGetUniformLocation(program_, "uCameraY");\n    const GLint zoomLocation = glGetUniformLocation(program_, "uZoom");\n    if (cameraXLocation >= 0) glUniform1f(cameraXLocation, cameraX);\n    if (cameraYLocation >= 0) glUniform1f(cameraYLocation, cameraY);\n    if (zoomLocation >= 0) glUniform1f(zoomLocation, zoom);
+    if (timeLocation >= 0) glUniform1f(timeLocation, timeSeconds);
+    const GLint cameraXLocation = glGetUniformLocation(program_, "uCameraX");
+    const GLint cameraYLocation = glGetUniformLocation(program_, "uCameraY");
+    const GLint zoomLocation = glGetUniformLocation(program_, "uZoom");
+    if (cameraXLocation >= 0) glUniform1f(cameraXLocation, cameraX);
+    if (cameraYLocation >= 0) glUniform1f(cameraYLocation, cameraY);
+    if (zoomLocation >= 0) glUniform1f(zoomLocation, zoom);
     glBindVertexArray(vertexArray_);
     glDrawArrays(GL_TRIANGLES, 0, vertexCount_);
     glBindVertexArray(0);
