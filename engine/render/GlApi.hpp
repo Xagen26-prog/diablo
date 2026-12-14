@@ -22,6 +22,8 @@ extern PFNGLBUFFERDATAPROC BufferData;
 extern PFNGLENABLEVERTEXATTRIBARRAYPROC EnableVertexAttribArray;
 extern PFNGLVERTEXATTRIBPOINTERPROC VertexAttribPointer;
 extern PFNGLUSEPROGRAMPROC UseProgram;
+extern PFNGLGETUNIFORMLOCATIONPROC GetUniformLocation;
+extern PFNGLUNIFORM1FPROC Uniform1f;
 extern PFNGLDELETEBUFFERSPROC DeleteBuffers;
 extern PFNGLDELETEVERTEXARRAYSPROC DeleteVertexArrays;
 extern PFNGLDELETEPROGRAMPROC DeleteProgram;
@@ -46,6 +48,8 @@ bool LoadFunctions();
 #define glEnableVertexAttribArray ::ashen::gl::EnableVertexAttribArray
 #define glVertexAttribPointer ::ashen::gl::VertexAttribPointer
 #define glUseProgram ::ashen::gl::UseProgram
+#define glGetUniformLocation ::ashen::gl::GetUniformLocation
+#define glUniform1f ::ashen::gl::Uniform1f
 #define glDeleteBuffers ::ashen::gl::DeleteBuffers
 #define glDeleteVertexArrays ::ashen::gl::DeleteVertexArrays
 #define glDeleteProgram ::ashen::gl::DeleteProgram
