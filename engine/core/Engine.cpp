@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <vector>
 #include <filesystem>
 #include <cmath>
 
@@ -100,12 +101,11 @@ void Engine::Render() {
     int width = 0;
     int height = 0;
     SDL_GetWindowSizeInPixels(platform_.Window(), &width, &height);
-    constexpr float cameraZoom = 1.0F;
+    // Slightly closer framing makes the hand-painted atlas art readable on phones.
+    constexpr float cameraZoom = 1.12F;
     forestScene_.Render(width, height, elapsedSeconds_, cameraX_, cameraY_, cameraZoom);
     spriteRenderer_.SetCamera(cameraX_, cameraY_, cameraZoom);
 
-    // The atlas is now used for the visible forest layout, not just a tiny
-    // test sample. Positions are world-space and sorted by ground contact.
     struct ForestProp {
         int column;
         int row;
@@ -114,41 +114,48 @@ void Engine::Render() {
         float width;
         float height;
     };
-    std::array<ForestProp, 23> props{{
-        // Background tree line.
-        {0, 0, -0.94F,  0.38F, 0.34F, 0.50F},
-        {1, 0, -0.53F,  0.52F, 0.31F, 0.46F},
-        {2, 0,  0.53F,  0.45F, 0.34F, 0.50F},
-        {0, 0,  0.91F,  0.30F, 0.31F, 0.46F},
-        // Ground cover and natural details.
-        {0, 1, -0.78F, -0.40F, 0.23F, 0.21F},
-        {1, 1, -0.48F, -0.67F, 0.22F, 0.18F},
-        {2, 1,  0.43F, -0.61F, 0.22F, 0.19F},
-        {0, 2,  0.77F, -0.71F, 0.20F, 0.18F},
-        {1, 2, -0.91F, -0.79F, 0.27F, 0.15F},
-        {2, 2,  0.10F, -0.79F, 0.18F, 0.17F},
-        {0, 3,  0.64F, -0.31F, 0.34F, 0.20F},
-        // Interactive-world placeholders and landmarks.
-        {2, 3,  0.78F,  0.08F, 0.25F, 0.37F},
-        {1, 3, -0.69F, -0.76F, 0.20F, 0.23F},
-        {2, 4,  0.87F, -0.80F, 0.25F, 0.25F},
-        {0, 5, -0.88F, -0.28F, 0.22F, 0.30F},
-        {1, 5,  0.72F, -0.78F, 0.20F, 0.20F},
-        {2, 5, -0.72F, -0.78F, 0.18F, 0.20F},
-        // More trees frame the playable clearing.
-        {1, 0, -1.02F, -0.04F, 0.30F, 0.44F},
-        {2, 0,  1.02F, -0.08F, 0.31F, 0.46F},
-        // Player sprite is drawn among the world objects.
-        {0, 4, playerX_ - 0.105F, playerY_ - 0.20F, 0.21F, 0.27F},
-        // Extra vegetation to make the clearing feel populated.
-        {0, 1, -0.24F, -0.78F, 0.20F, 0.18F},
-        {2, 1,  0.27F, -0.76F, 0.20F, 0.18F},
-        {0, 2,  0.96F, -0.76F, 0.18F, 0.17F}
-    }};
 
-    // Select the walking placeholder while moving; full frame animation is
-    // a separate next milestone and is not faked by this two-pose atlas.
-    props[19].column = playerMoving_ ? 1 : 0;
+    // The atlas is the visible art layer: trees frame the clearing, small
+    // plants decorate the path, and landmarks/enemies give the player goals.
+    std::vector<ForestProp> props{
+        // Rear tree line.
+        {0, 0, -0.91F,  0.48F, 0.43F, 0.61F},
+        {1, 0, -0.48F,  0.58F, 0.39F, 0.56F},
+        {2, 0,  0.48F,  0.52F, 0.43F, 0.61F},
+        {0, 0,  0.91F,  0.39F, 0.40F, 0.58F},
+        {1, 0, -1.02F,  0.02F, 0.38F, 0.55F},
+        {2, 0,  1.03F,  0.03F, 0.40F, 0.57F},
+
+        // Forest floor: shrubs, grass, flowers, stones and mushrooms.
+        {0, 1, -0.80F, -0.42F, 0.29F, 0.25F},
+        {1, 1, -0.51F, -0.65F, 0.27F, 0.23F},
+        {2, 1,  0.46F, -0.58F, 0.25F, 0.27F},
+        {0, 2,  0.78F, -0.69F, 0.30F, 0.25F},
+        {1, 2, -0.91F, -0.78F, 0.32F, 0.19F},
+        {2, 2,  0.13F, -0.77F, 0.24F, 0.23F},
+        {0, 1, -0.22F, -0.79F, 0.25F, 0.22F},
+        {1, 1,  0.28F, -0.76F, 0.26F, 0.22F},
+        {2, 1,  0.97F, -0.76F, 0.24F, 0.21F},
+        {2, 2, -0.65F, -0.35F, 0.22F, 0.21F},
+
+        // Stream, campfire and portal landmarks.
+        {0, 3, -0.77F, -0.19F, 0.47F, 0.36F},
+        {1, 3,  0.70F, -0.75F, 0.31F, 0.39F},
+        {2, 3,  0.75F,  0.17F, 0.36F, 0.49F},
+
+        // World props and creatures.
+        {1, 2, -0.58F, -0.79F, 0.31F, 0.20F},
+        {1, 5,  0.88F, -0.79F, 0.28F, 0.28F},
+        {2, 5, -0.92F, -0.78F, 0.28F, 0.28F},
+        {2, 4,  0.94F, -0.34F, 0.38F, 0.32F},
+        {0, 5, -0.91F, -0.22F, 0.29F, 0.39F},
+
+        // Player stays prominent near the center of the clearing.
+        {0, 4, playerX_ - 0.16F, playerY_ - 0.25F, 0.32F, 0.43F}
+    };
+
+    // Draw distant objects first and foreground plants last.
+    props.back().column = playerMoving_ ? 1 : 0;
     std::stable_sort(props.begin(), props.end(),
         [](const ForestProp& a, const ForestProp& b) {
             return a.groundY > b.groundY;
