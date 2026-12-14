@@ -14,7 +14,7 @@ int Engine::Run() {
     }
 
 #if !defined(ASHEN_PLATFORM_ANDROID)
-    const char* basePath = SDL_GetBasePath();
+    char* basePath = SDL_GetBasePath();
     std::filesystem::path atlasPath = std::filesystem::path(basePath ? basePath : "") /
                                       "assets/sprites/forest_atlas.svg";
     if (!std::filesystem::exists(atlasPath)) {
@@ -24,7 +24,7 @@ int Engine::Run() {
     if (!spriteAtlas_.Load(atlasPath.string())) {
         Log(LogLevel::Warning, "Sprite atlas is not available; continuing with fallback scene.");
     }
-    if (basePath) SDL_free(const_cast<char*>(basePath));
+    if (basePath) SDL_free(basePath);
 #else
     Log(LogLevel::Warning, "SVG atlas packaging for Android is not enabled yet.");
 #endif
