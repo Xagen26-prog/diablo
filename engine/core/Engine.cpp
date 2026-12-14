@@ -43,7 +43,7 @@ void Engine::Render() {
     int height = 0;
     SDL_GetWindowSizeInPixels(platform_.Window(), &width, &height);
     glViewport(0, 0, width, height);
-    glClearColor(0.035F, 0.055F, 0.075F, 1.0F);
+    glClearColor(0.12F, 0.24F, 0.16F, 1.0F); // Visible forest-green renderer test background.
     glClear(GL_COLOR_BUFFER_BIT);
 }
 }
