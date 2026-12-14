@@ -40,6 +40,8 @@ jobs:
         run: |
           git clone --depth 1 --branch release-3.2.28 https://github.com/libsdl-org/SDL.git /tmp/SDL
           cp -a /tmp/SDL/android-project ./android-project
+          mkdir -p android-project/app/src/main/assets/sprites
+          cp assets/sprites/forest_atlas.svg android-project/app/src/main/assets/sprites/forest_atlas.svg
           cat > android-project/app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
