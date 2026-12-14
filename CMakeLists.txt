@@ -43,6 +43,7 @@ set(ASHEN_ENGINE_SOURCES
     engine/render/ForestScene.cpp
     engine/render/GlApi.cpp
     engine/render/SpriteAtlas.cpp
+    engine/render/SpriteRenderer.cpp
     engine/core/Log.cpp
     engine/platform/SdlPlatform.cpp
 )
