@@ -5,6 +5,7 @@ on:
     branches: [ashen-engine-foundation]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   windows-build:
@@ -31,7 +32,7 @@ jobs:
         uses: android-actions/setup-android@v3
       - name: Install Android NDK and CMake
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.24.0"
       - name: Prepare official SDL3 Android project
         shell: bash
         run: |
@@ -66,7 +67,7 @@ jobs:
               externalNativeBuild {
                   cmake {
                       path '../../CMakeLists.txt'
-                      version '3.22.1'
+                      version '3.24.0'
                   }
               }
 
