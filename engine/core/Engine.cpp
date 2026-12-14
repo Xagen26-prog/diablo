@@ -2,6 +2,8 @@
 #include "core/Log.hpp"
 #include "render/GlApi.hpp"
 
+#include <algorithm>
+#include <array>
 #include <filesystem>
 
 namespace ashen {
@@ -73,11 +75,30 @@ void Engine::Render() {
     int height = 0;
     SDL_GetWindowSizeInPixels(platform_.Window(), &width, &height);
     forestScene_.Render(width, height, elapsedSeconds_);
-    // First atlas-backed props: three tree variants and forest undergrowth.
-    spriteRenderer_.DrawCell(0, 0, -0.92F, 0.02F, 0.34F, 0.50F);
-    spriteRenderer_.DrawCell(1, 0, -0.48F, 0.18F, 0.30F, 0.44F);
-    spriteRenderer_.DrawCell(2, 0, 0.48F, 0.10F, 0.34F, 0.50F);
-    spriteRenderer_.DrawCell(0, 1, -0.12F, -0.72F, 0.22F, 0.20F);
-    spriteRenderer_.DrawCell(2, 1, 0.18F, -0.76F, 0.20F, 0.18F);
+    // Temporary screen-space forest props. Draw far objects first and
+    // near objects last, using their ground-contact Y as the depth key.
+    struct ForestProp {
+        int column;
+        int row;
+        float x;
+        float groundY;
+        float width;
+        float height;
+    };
+    std::array<ForestProp, 5> props{{
+        {0, 0, -0.92F,  0.02F, 0.34F, 0.50F},
+        {1, 0, -0.48F,  0.18F, 0.30F, 0.44F},
+        {2, 0,  0.48F,  0.10F, 0.34F, 0.50F},
+        {0, 1, -0.12F, -0.72F, 0.22F, 0.20F},
+        {2, 1,  0.18F, -0.76F, 0.20F, 0.18F}
+    }};
+    std::stable_sort(props.begin(), props.end(),
+        [](const ForestProp& a, const ForestProp& b) {
+            return a.groundY > b.groundY;
+        });
+    for (const ForestProp& prop : props) {
+        spriteRenderer_.DrawCell(prop.column, prop.row, prop.x, prop.groundY,
+                                 prop.width, prop.height);
+    }
 }
 }
