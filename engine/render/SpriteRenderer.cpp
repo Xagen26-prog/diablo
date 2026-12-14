@@ -1,5 +1,6 @@
 #include "render/SpriteRenderer.hpp"
 #include "render/SpriteAtlas.hpp"
+#include "render/GlApi.hpp"
 
 #if defined(ASHEN_PLATFORM_ANDROID)
 #include <GLES3/gl3.h>
