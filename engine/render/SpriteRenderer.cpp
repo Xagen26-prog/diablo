@@ -122,7 +122,6 @@ void SpriteRenderer::DrawCell(int column, int row, float x, float y,
     };
 
     glUseProgram(program_);
-    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture_);
     const GLint sampler = glGetUniformLocation(program_, "uAtlas");
     if (sampler >= 0) glUniform1i(sampler, 0);
