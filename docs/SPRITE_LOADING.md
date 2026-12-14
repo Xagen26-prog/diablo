@@ -1,11 +1,17 @@
-# SVG sprite loading
+# Sprite atlas integration
 
-Ashen Engine vendors NanoSVG (MIT-style permissive license; copyright and notice are
-retained in the source headers) to parse and rasterize the original SVG atlas at runtime.
+The runtime sprite pipeline now has two stages:
 
-The first integration milestone converts `assets/sprites/forest_atlas.svg` into an
-RGBA pixel buffer. This deliberately does not claim GPU texture upload or in-world
-sprite rendering; those are the next renderer milestone.
+1. `SpriteAtlas` parses the SVG atlas and rasterizes it to an RGBA pixel buffer with NanoSVG.
+2. `SpriteRenderer` uploads the buffer to an OpenGL / OpenGL ES texture and draws individual 128x128 atlas cells.
 
-On desktop, CMake copies the assets directory beside the built executable. The
-loader also checks the current working directory for the same relative path.
+The first in-scene pass draws the three tree variants, a bush and flowers over the
+procedural forest. This confirms the texture-rendering path in code; actual Windows
+and Android runtime validation still depends on the CI build and device testing.
+
+Current limitations:
+- Android asset packaging/loading is not wired up yet, so Android still uses the
+  procedural fallback.
+- Sprites are placed manually in screen space; world coordinates, camera transforms,
+  batching and depth sorting are the next renderer tasks.
+- The hero has only idle/walk placeholder cells, not a complete animation set.
