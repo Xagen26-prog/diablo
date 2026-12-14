@@ -81,7 +81,7 @@ bool ForestScene::Initialize() {
         "#version 300 es\nprecision highp float;\n"
         "layout(location=0) in vec2 aPosition; layout(location=1) in vec3 aColor; "
         "layout(location=2) in float aSway; uniform float uTime; out vec3 vColor; "
-        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.35 + p.y*7.0)*0.008*aSway; "
+        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.7 + aPosition.y*8.0)*0.028*aSway; p.y += cos(uTime*1.2 + aPosition.x*6.0)*0.010*aSway; "
         "gl_Position=vec4(p,0.0,1.0); vColor=aColor; }";
     const char* fragmentSource =
         "#version 300 es\nprecision highp float;\n"
@@ -159,7 +159,7 @@ bool ForestScene::Initialize() {
         const float x = -0.88F + static_cast<float>((i * 37) % 170) / 100.0F;
         const float y = -0.72F + static_cast<float>((i * 23) % 125) / 100.0F;
         Triangle(vertices, x - 0.012F, y, x + 0.012F, y, x, y + 0.045F,
-                 0.24F, 0.43F, 0.18F);
+                 0.24F, 0.43F, 0.18F, 1.0F);
     }
 
     vertexCount_ = static_cast<int>(vertices.size());
