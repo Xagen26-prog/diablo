@@ -2,6 +2,8 @@
 #include "core/Log.hpp"
 #include "render/GlApi.hpp"
 
+#include <filesystem>
+
 namespace ashen {
 int Engine::Run() {
     if (!platform_.Initialize()) return 1;
@@ -10,8 +12,26 @@ int Engine::Run() {
         platform_.Shutdown();
         return 2;
     }
+
+#if !defined(ASHEN_PLATFORM_ANDROID)
+    const char* basePath = SDL_GetBasePath();
+    std::filesystem::path atlasPath = std::filesystem::path(basePath ? basePath : "") /
+                                      "assets/sprites/forest_atlas.svg";
+    if (!std::filesystem::exists(atlasPath)) {
+        atlasPath = std::filesystem::current_path() /
+                    "assets/sprites/forest_atlas.svg";
+    }
+    if (!spriteAtlas_.Load(atlasPath.string())) {
+        Log(LogLevel::Warning, "Sprite atlas is not available; continuing with fallback scene.");
+    }
+    if (basePath) SDL_free(const_cast<char*>(basePath));
+#else
+    Log(LogLevel::Warning, "SVG atlas packaging for Android is not enabled yet.");
+#endif
+
     if (!forestScene_.Initialize()) {
         Log(LogLevel::Error, "Forest scene renderer initialization failed.");
+        spriteAtlas_.Unload();
         platform_.Shutdown();
         return 2;
     }
@@ -34,6 +54,7 @@ int Engine::Run() {
     }
 
     forestScene_.Shutdown();
+    spriteAtlas_.Unload();
     platform_.Shutdown();
     Log(LogLevel::Info, "Ashen Engine stopped cleanly.");
     return 0;
