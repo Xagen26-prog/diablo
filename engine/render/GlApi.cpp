@@ -1,4 +1,5 @@
 #include "render/GlApi.hpp"
+#include <SDL3/SDL.h>
 
 #if !defined(ASHEN_PLATFORM_ANDROID)
 namespace ashen::gl {
@@ -19,6 +20,8 @@ PFNGLBUFFERDATAPROC BufferData = nullptr;
 PFNGLENABLEVERTEXATTRIBARRAYPROC EnableVertexAttribArray = nullptr;
 PFNGLVERTEXATTRIBPOINTERPROC VertexAttribPointer = nullptr;
 PFNGLUSEPROGRAMPROC UseProgram = nullptr;
+PFNGLGETUNIFORMLOCATIONPROC GetUniformLocation = nullptr;
+PFNGLUNIFORM1FPROC Uniform1f = nullptr;
 PFNGLDELETEBUFFERSPROC DeleteBuffers = nullptr;
 PFNGLDELETEVERTEXARRAYSPROC DeleteVertexArrays = nullptr;
 PFNGLDELETEPROGRAMPROC DeleteProgram = nullptr;
@@ -42,6 +45,8 @@ bool LoadFunctions() {
     ASHEN_LOAD_GL(EnableVertexAttribArray);
     ASHEN_LOAD_GL(VertexAttribPointer);
     ASHEN_LOAD_GL(UseProgram);
+    ASHEN_LOAD_GL(GetUniformLocation);
+    ASHEN_LOAD_GL(Uniform1f);
     ASHEN_LOAD_GL(DeleteBuffers);
     ASHEN_LOAD_GL(DeleteVertexArrays);
     ASHEN_LOAD_GL(DeleteProgram);
