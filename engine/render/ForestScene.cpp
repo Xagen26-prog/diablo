@@ -81,7 +81,7 @@ bool ForestScene::Initialize() {
         "#version 300 es\nprecision highp float;\n"
         "layout(location=0) in vec2 aPosition; layout(location=1) in vec3 aColor; "
         "layout(location=2) in float aSway; uniform float uTime; out vec3 vColor; "
-        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.7 + aPosition.y*8.0)*0.028*aSway; p.y += cos(uTime*1.2 + aPosition.x*6.0)*0.010*aSway; "
+        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.7 + aPosition.y*8.0 + aPosition.x*5.0)*0.028*aSway; p.y += cos(uTime*1.2 + aPosition.x*6.0)*0.010*aSway; "
         "gl_Position=vec4(p,0.0,1.0); vColor=aColor; }";
     const char* fragmentSource =
         "#version 300 es\nprecision highp float;\n"
@@ -91,7 +91,7 @@ bool ForestScene::Initialize() {
         "#version 330 core\n"
         "layout(location=0) in vec2 aPosition; layout(location=1) in vec3 aColor; "
         "layout(location=2) in float aSway; uniform float uTime; out vec3 vColor; "
-        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.35 + p.y*7.0)*0.008*aSway; "
+        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.35 + p.y*7.0 + aPosition.x*4.0)*0.010*aSway; p.y += cos(uTime*1.05 + p.x*5.0)*0.004*aSway; "
         "gl_Position=vec4(p,0.0,1.0); vColor=aColor; }";
     const char* fragmentSource =
         "#version 330 core\n"
@@ -160,6 +160,96 @@ bool ForestScene::Initialize() {
         const float y = -0.72F + static_cast<float>((i * 23) % 125) / 100.0F;
         Triangle(vertices, x - 0.012F, y, x + 0.012F, y, x, y + 0.045F,
                  0.24F, 0.43F, 0.18F, 1.0F);
+    }
+
+
+    // Forest settlement details, drawn as independent animated layers.
+    // Blue stream and waterfall: moving highlights use the vertex sway channel.
+    Diamond(vertices, 0.73F, -0.62F, 0.36F, 0.13F, 0.035F, 0.20F, 0.27F);
+    Diamond(vertices, 0.78F, -0.67F, 0.29F, 0.075F, 0.055F, 0.34F, 0.42F);
+    for (int i = 0; i < 7; ++i) {
+        const float x = 0.54F + static_cast<float>(i) * 0.065F;
+        Triangle(vertices, x, -0.59F, x + 0.045F, -0.61F, x + 0.025F, -0.65F,
+                 0.30F, 0.66F, 0.72F, 1.0F);
+    }
+    // A small waterfall and bright falling water ribbons.
+    Quad(vertices, 0.77F, 0.48F, 0.19F, 0.30F, 0.10F, 0.31F, 0.38F);
+    for (int i = 0; i < 5; ++i) {
+        const float x = 0.79F + static_cast<float>(i) * 0.035F;
+        Quad(vertices, x, 0.43F, 0.012F, 0.32F, 0.34F, 0.70F, 0.76F);
+        Triangle(vertices, x - 0.006F, 0.43F, x + 0.018F, 0.43F,
+                 x + 0.006F, 0.39F, 0.48F, 0.82F, 0.82F, 1.0F);
+    }
+
+    // Wooden footbridge over the stream.
+    Quad(vertices, 0.60F, -0.12F, 0.34F, 0.055F, 0.25F, 0.13F, 0.065F);
+    Quad(vertices, 0.60F, -0.055F, 0.34F, 0.018F, 0.49F, 0.29F, 0.12F);
+    for (int i = 0; i < 8; ++i) {
+        const float x = 0.61F + static_cast<float>(i) * 0.043F;
+        Quad(vertices, x, -0.125F, 0.018F, 0.060F, 0.58F, 0.36F, 0.16F);
+    }
+
+    // Cabin, roof, glowing windows and lantern.
+    Quad(vertices, -0.91F, -0.02F, 0.25F, 0.23F, 0.25F, 0.16F, 0.10F);
+    Triangle(vertices, -0.96F, 0.21F, -0.79F, 0.40F, -0.65F, 0.21F,
+             0.16F, 0.075F, 0.045F);
+    Triangle(vertices, -0.96F, 0.21F, -0.79F, 0.40F, -0.83F, 0.19F,
+             0.32F, 0.13F, 0.07F);
+    Quad(vertices, -0.86F, 0.055F, 0.055F, 0.105F, 0.95F, 0.49F, 0.12F);
+    Quad(vertices, -0.70F, 0.06F, 0.020F, 0.035F, 1.0F, 0.72F, 0.24F);
+
+    // Portal: stone plinth, blue rune and animated magical core.
+    Diamond(vertices, 0.48F, 0.35F, 0.19F, 0.085F, 0.24F, 0.25F, 0.23F);
+    Diamond(vertices, 0.48F, 0.36F, 0.125F, 0.055F, 0.08F, 0.42F, 0.55F);
+    Triangle(vertices, 0.48F, 0.43F, 0.52F, 0.35F, 0.48F, 0.27F,
+             0.25F, 0.80F, 1.0F, 1.0F);
+    Triangle(vertices, 0.48F, 0.43F, 0.44F, 0.35F, 0.48F, 0.27F,
+             0.10F, 0.45F, 0.95F, 1.0F);
+
+    // Campfire: layered flames wobble independently from the ground.
+    Diamond(vertices, -0.43F, -0.47F, 0.105F, 0.045F, 0.18F, 0.12F, 0.075F);
+    Triangle(vertices, -0.49F, -0.43F, -0.42F, -0.43F, -0.455F, -0.27F,
+             1.0F, 0.30F, 0.035F, 1.0F);
+    Triangle(vertices, -0.45F, -0.43F, -0.38F, -0.43F, -0.415F, -0.31F,
+             1.0F, 0.62F, 0.08F, 1.0F);
+    Triangle(vertices, -0.455F, -0.42F, -0.405F, -0.42F, -0.43F, -0.34F,
+             1.0F, 0.88F, 0.32F, 1.0F);
+    // Warm sparks rising from the fire.
+    for (int i = 0; i < 6; ++i) {
+        const float x = -0.47F + static_cast<float>(i) * 0.018F;
+        const float y = -0.25F + static_cast<float>(i % 3) * 0.035F;
+        Triangle(vertices, x, y, x + 0.009F, y, x + 0.004F, y + 0.018F,
+                 1.0F, 0.72F, 0.20F, 1.0F);
+    }
+
+    // Mossy rocks, flowers and extra grass tufts to break up empty ground.
+    const float rocks[][3] = {
+        {-0.68F, -0.63F, 0.045F}, {-0.12F, -0.58F, 0.035F},
+        {0.24F, -0.69F, 0.050F}, {0.57F, 0.06F, 0.040F},
+        {-0.30F, 0.03F, 0.032F}, {0.88F, -0.38F, 0.040F}
+    };
+    for (const auto& rock : rocks) {
+        Diamond(vertices, rock[0], rock[1], rock[2], rock[2] * 0.55F,
+                0.28F, 0.31F, 0.25F);
+        Triangle(vertices, rock[0] - rock[2] * 0.5F, rock[1],
+                 rock[0], rock[1] + rock[2] * 0.45F,
+                 rock[0] + rock[2] * 0.5F, rock[1],
+                 0.43F, 0.46F, 0.37F);
+    }
+    for (int i = 0; i < 24; ++i) {
+        const float x = -0.82F + static_cast<float>((i * 29) % 158) / 100.0F;
+        const float y = -0.78F + static_cast<float>((i * 17) % 145) / 100.0F;
+        const float r = (i % 3 == 0) ? 0.86F : 0.42F;
+        const float g = (i % 3 == 0) ? 0.25F : 0.66F;
+        Triangle(vertices, x - 0.008F, y, x + 0.008F, y,
+                 x, y + 0.020F, r, g, 0.36F);
+    }
+    // Additional reeds along the stream sway in the breeze.
+    for (int i = 0; i < 12; ++i) {
+        const float x = 0.58F + static_cast<float>(i) * 0.035F;
+        const float y = -0.48F + static_cast<float>(i % 4) * 0.045F;
+        Triangle(vertices, x, y, x + 0.010F, y, x - 0.006F, y + 0.060F,
+                 0.20F, 0.48F, 0.18F, 1.0F);
     }
 
     vertexCount_ = static_cast<int>(vertices.size());
