@@ -107,12 +107,18 @@ void SpriteRenderer::DrawCell(int column, int row, float x, float y,
     if (!program_ || !texture_ || column < 0 || column >= 3 || row < 0 || row >= 6)
         return;
 
-    const float cellU = 1.0F / 3.0F;
-    const float cellV = 1.0F / 6.0F;
-    const float u0 = static_cast<float>(column) * cellU;
-    const float u1 = u0 + cellU;
-    const float v0 = static_cast<float>(row) * cellV;
-    const float v1 = v0 + cellV;
+    // Inset UVs by half a texel so linear filtering cannot sample a
+    // neighbouring atlas cell at the sprite borders.
+    constexpr float cellWidth = 128.0F;
+    constexpr float cellHeight = 128.0F;
+    const float u0 = (static_cast<float>(column) * cellWidth + 0.5F) /
+                     static_cast<float>(atlasWidth_);
+    const float u1 = (static_cast<float>(column + 1) * cellWidth - 0.5F) /
+                     static_cast<float>(atlasWidth_);
+    const float v0 = (static_cast<float>(row) * cellHeight + 0.5F) /
+                     static_cast<float>(atlasHeight_);
+    const float v1 = (static_cast<float>(row + 1) * cellHeight - 0.5F) /
+                     static_cast<float>(atlasHeight_);
     const float vertices[] = {
         x, y, u0, v1,
         x + width, y, u1, v1,
