@@ -103,8 +103,9 @@ void Engine::Render() {
     constexpr float cameraZoom = 1.0F;
     forestScene_.Render(width, height, elapsedSeconds_, cameraX_, cameraY_, cameraZoom);
     spriteRenderer_.SetCamera(cameraX_, cameraY_, cameraZoom);
-    // Temporary screen-space forest props. Draw far objects first and
-    // near objects last, using their ground-contact Y as the depth key.
+
+    // The atlas is now used for the visible forest layout, not just a tiny
+    // test sample. Positions are world-space and sorted by ground contact.
     struct ForestProp {
         int column;
         int row;
@@ -113,14 +114,41 @@ void Engine::Render() {
         float width;
         float height;
     };
-    std::array<ForestProp, 6> props{{
-        {0, 0, -0.92F,  0.02F, 0.34F, 0.50F},
-        {1, 0, -0.48F,  0.18F, 0.30F, 0.44F},
-        {2, 0,  0.48F,  0.10F, 0.34F, 0.50F},
-        {0, 1, -0.12F, -0.72F, 0.22F, 0.20F},
-        {2, 1,  0.18F, -0.76F, 0.20F, 0.18F},
-        {playerMoving_ ? 1 : 0, 4, playerX_ - 0.105F, playerY_ - 0.20F, 0.21F, 0.27F}
+    std::array<ForestProp, 23> props{{
+        // Background tree line.
+        {0, 0, -0.94F,  0.38F, 0.34F, 0.50F},
+        {1, 0, -0.53F,  0.52F, 0.31F, 0.46F},
+        {2, 0,  0.53F,  0.45F, 0.34F, 0.50F},
+        {0, 0,  0.91F,  0.30F, 0.31F, 0.46F},
+        // Ground cover and natural details.
+        {0, 1, -0.78F, -0.40F, 0.23F, 0.21F},
+        {1, 1, -0.48F, -0.67F, 0.22F, 0.18F},
+        {2, 1,  0.43F, -0.61F, 0.22F, 0.19F},
+        {0, 2,  0.77F, -0.71F, 0.20F, 0.18F},
+        {1, 2, -0.91F, -0.79F, 0.27F, 0.15F},
+        {2, 2,  0.10F, -0.79F, 0.18F, 0.17F},
+        {0, 3,  0.64F, -0.31F, 0.34F, 0.20F},
+        // Interactive-world placeholders and landmarks.
+        {2, 3,  0.78F,  0.08F, 0.25F, 0.37F},
+        {1, 3, -0.69F, -0.76F, 0.20F, 0.23F},
+        {2, 4,  0.87F, -0.80F, 0.25F, 0.25F},
+        {0, 5, -0.88F, -0.28F, 0.22F, 0.30F},
+        {1, 5,  0.72F, -0.78F, 0.20F, 0.20F},
+        {2, 5, -0.72F, -0.78F, 0.18F, 0.20F},
+        // More trees frame the playable clearing.
+        {1, 0, -1.02F, -0.04F, 0.30F, 0.44F},
+        {2, 0,  1.02F, -0.08F, 0.31F, 0.46F},
+        // Player sprite is drawn among the world objects.
+        {0, 4, playerX_ - 0.105F, playerY_ - 0.20F, 0.21F, 0.27F},
+        // Extra vegetation to make the clearing feel populated.
+        {0, 1, -0.24F, -0.78F, 0.20F, 0.18F},
+        {2, 1,  0.27F, -0.76F, 0.20F, 0.18F},
+        {0, 2,  0.96F, -0.76F, 0.18F, 0.17F}
     }};
+
+    // Select the walking placeholder while moving; full frame animation is
+    // a separate next milestone and is not faked by this two-pose atlas.
+    props[19].column = playerMoving_ ? 1 : 0;
     std::stable_sort(props.begin(), props.end(),
         [](const ForestProp& a, const ForestProp& b) {
             return a.groundY > b.groundY;
