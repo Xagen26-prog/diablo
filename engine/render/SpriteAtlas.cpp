@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 #include <filesystem>
 #include <limits>
+#include <utility>
 
 namespace ashen {
 bool SpriteAtlas::Load(const std::string& path) {
