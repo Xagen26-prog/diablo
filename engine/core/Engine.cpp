@@ -16,7 +16,14 @@ int Engine::Run() {
         return 2;
     }
 
-#if !defined(ASHEN_PLATFORM_ANDROID)
+#if defined(ASHEN_PLATFORM_ANDROID)
+    // SDL 3.2.28 resolves relative read paths against the APK assets directory.
+    if (!spriteAtlas_.Load("assets/sprites/forest_atlas.svg")) {
+        Log(LogLevel::Warning, "Android sprite atlas is unavailable; continuing with fallback scene.");
+    } else if (!spriteRenderer_.Initialize(spriteAtlas_)) {
+        Log(LogLevel::Warning, "GPU sprite renderer initialization failed; continuing with fallback scene.");
+    }
+#else
     const char* basePath = SDL_GetBasePath();
     std::filesystem::path atlasPath = std::filesystem::path(basePath ? basePath : "") /
                                       "assets/sprites/forest_atlas.svg";
@@ -30,8 +37,6 @@ int Engine::Run() {
         Log(LogLevel::Warning, "GPU sprite renderer initialization failed; continuing with fallback scene.");
     }
     if (basePath) SDL_free(const_cast<char*>(basePath));
-#else
-    Log(LogLevel::Warning, "SVG atlas packaging for Android is not enabled yet.");
 #endif
 
     if (!forestScene_.Initialize()) {
