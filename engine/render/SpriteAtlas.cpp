@@ -7,7 +7,6 @@
 #include "core/Log.hpp"
 
 #include <SDL3/SDL.h>
-#include <filesystem>
 #include <limits>
 #include <utility>
 
@@ -15,7 +14,17 @@ namespace ashen {
 bool SpriteAtlas::Load(const std::string& path) {
     Unload();
 
-    NSVGimage* image = nsvgParseFromFile(path.c_str(), "px", 96.0F);
+    // SDL_LoadFile supports Android APK assets as well as regular desktop files.
+    // NanoSVG modifies its input, so it receives its own mutable SDL buffer.
+    char* svgData = static_cast<char*>(SDL_LoadFile(path.c_str(), nullptr));
+    if (!svgData) {
+        Log(LogLevel::Warning, "Could not read sprite atlas SVG: " + path +
+                               " (" + SDL_GetError() + ")");
+        return false;
+    }
+
+    NSVGimage* image = nsvgParse(svgData, "px", 96.0F);
+    SDL_free(svgData);
     if (!image) {
         Log(LogLevel::Warning, "Could not parse sprite atlas SVG: " + path);
         return false;
