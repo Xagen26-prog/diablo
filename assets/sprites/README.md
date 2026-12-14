@@ -28,4 +28,4 @@ File: `assets/sprites/forest_atlas.svg`
 | (1,5) | Treasure chest |
 | (2,5) | Barrel |
 
-This is an original vector source atlas. It is committed as an asset source, not yet loaded by the runtime renderer. The next integration step is to rasterize to transparent PNG (or add an SVG rasterization dependency), load the atlas as a GPU texture, and render sprites with depth sorting. The two hero poses are placeholders for a proper multi-frame walk/attack animation set; the fire, stream and portal also need dedicated frame sequences for full animation.
+This original vector atlas is rasterized at runtime with NanoSVG and uploaded to an OpenGL texture by SpriteRenderer. The desktop forest scene draws several atlas cells. Depth sorting and Android asset packaging are still pending. The two hero poses are placeholders for a proper multi-frame walk/attack animation set; the fire, stream and portal also need dedicated frame sequences for full animation.
