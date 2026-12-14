@@ -81,7 +81,8 @@ bool ForestScene::Initialize() {
         "#version 300 es\nprecision highp float;\n"
         "layout(location=0) in vec2 aPosition; layout(location=1) in vec3 aColor; "
         "layout(location=2) in float aSway; uniform float uTime; out vec3 vColor; "
-        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.7 + aPosition.y*8.0 + aPosition.x*5.0)*0.028*aSway; p.y += cos(uTime*1.2 + aPosition.x*6.0)*0.010*aSway; "
+        "uniform float uCameraX; uniform float uCameraY; uniform float uZoom; "
+        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.7 + aPosition.y*8.0 + aPosition.x*5.0)*0.028*aSway; p.y += cos(uTime*1.2 + aPosition.x*6.0)*0.010*aSway; p=(p-vec2(uCameraX,uCameraY))*uZoom; "
         "gl_Position=vec4(p,0.0,1.0); vColor=aColor; }";
     const char* fragmentSource =
         "#version 300 es\nprecision highp float;\n"
@@ -91,7 +92,8 @@ bool ForestScene::Initialize() {
         "#version 330 core\n"
         "layout(location=0) in vec2 aPosition; layout(location=1) in vec3 aColor; "
         "layout(location=2) in float aSway; uniform float uTime; out vec3 vColor; "
-        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.35 + p.y*7.0 + aPosition.x*4.0)*0.010*aSway; p.y += cos(uTime*1.05 + p.x*5.0)*0.004*aSway; "
+        "uniform float uCameraX; uniform float uCameraY; uniform float uZoom; "
+        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.35 + p.y*7.0 + aPosition.x*4.0)*0.010*aSway; p.y += cos(uTime*1.05 + p.x*5.0)*0.004*aSway; p=(p-vec2(uCameraX,uCameraY))*uZoom; "
         "gl_Position=vec4(p,0.0,1.0); vColor=aColor; }";
     const char* fragmentSource =
         "#version 330 core\n"
@@ -272,14 +274,14 @@ bool ForestScene::Initialize() {
     return glGetError() == GL_NO_ERROR;
 }
 
-void ForestScene::Render(int width, int height, float timeSeconds) {
+void ForestScene::Render(int width, int height, float timeSeconds, float cameraX, float cameraY, float zoom) {
     if (!program_ || !vertexArray_) return;
     glViewport(0, 0, width, height);
     glClearColor(0.055F, 0.105F, 0.07F, 1.0F);
     glClear(GL_COLOR_BUFFER_BIT);
     glUseProgram(program_);
     const GLint timeLocation = glGetUniformLocation(program_, "uTime");
-    if (timeLocation >= 0) glUniform1f(timeLocation, timeSeconds);
+    if (timeLocation >= 0) glUniform1f(timeLocation, timeSeconds);\n    const GLint cameraXLocation = glGetUniformLocation(program_, "uCameraX");\n    const GLint cameraYLocation = glGetUniformLocation(program_, "uCameraY");\n    const GLint zoomLocation = glGetUniformLocation(program_, "uZoom");\n    if (cameraXLocation >= 0) glUniform1f(cameraXLocation, cameraX);\n    if (cameraYLocation >= 0) glUniform1f(cameraYLocation, cameraY);\n    if (zoomLocation >= 0) glUniform1f(zoomLocation, zoom);
     glBindVertexArray(vertexArray_);
     glDrawArrays(GL_TRIANGLES, 0, vertexCount_);
     glBindVertexArray(0);
