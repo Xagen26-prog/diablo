@@ -137,9 +137,16 @@ void SpriteRenderer::DrawCell(int column, int row, float x, float y,
     };
 
     glUseProgram(program_);
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture_);
     const GLint sampler = glGetUniformLocation(program_, "uAtlas");
     if (sampler >= 0) glUniform1i(sampler, 0);
+    const GLint cameraXLocation = glGetUniformLocation(program_, "uCameraX");
+    const GLint cameraYLocation = glGetUniformLocation(program_, "uCameraY");
+    const GLint zoomLocation = glGetUniformLocation(program_, "uZoom");
+    if (cameraXLocation >= 0) glUniform1f(cameraXLocation, cameraX_);
+    if (cameraYLocation >= 0) glUniform1f(cameraYLocation, cameraY_);
+    if (zoomLocation >= 0) glUniform1f(zoomLocation, zoom_);
     glBindVertexArray(vertexArray_);
     glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer_);
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
