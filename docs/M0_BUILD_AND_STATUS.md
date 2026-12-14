@@ -7,6 +7,7 @@
 - OpenGL 3.3 Core setup for desktop and OpenGL ES 3.0 setup for Android.
 - Basic frame timing and a dark clear-screen render pass.
 - SDL-backed info/warning/error logging.
+- Windows build and Android debug APK jobs in GitHub Actions.
 
 This is a foundation test, not yet a playable game. There are no characters, maps, combat, or asset renderer in M0.
 
@@ -23,18 +24,28 @@ cmake --build build --config Debug
 
 Run `build/Debug/ashen_engine.exe` with a multi-configuration generator, or `build/ashen_engine.exe` with a single-configuration generator.
 
-## Android integration status
+## Android packaging
 
-The native target is configured to become a shared library named `main` when CMake is invoked by the Android NDK. SDL3's Android Java/activity project is also required to package and launch that library. The Gradle wrapper and Android activity project have not yet been added, so a complete APK build is **not claimed** in this commit.
+The CI workflow downloads the official SDL3 3.2.28 `android-project` template. This supplies SDL's Java Activity and JNI bridge. The workflow configures its app module to build this repository's top-level CMake project and packages an `arm64-v8a` debug APK.
 
-The official SDL3 Android guide describes the supported project layout and CMake integration:
+The app label is **Пепельные земли** and the manifest declares OpenGL ES 3.0. CMake 3.24.0 is installed to match the root CMake requirement.
+
+Official SDL3 Android guide:
 https://wiki.libsdl.org/SDL3/README-android
 
-Next Android task: add the SDL3 Android project template, configure its Gradle/CMake paths, then build an arm64-v8a debug APK with the installed Android SDK/NDK.
+## Verification status
+
+A configured workflow is not proof of a successful build. The Windows build, Android APK artifact, and physical-device launch must each be checked from actual CI/device results before M0 can be marked complete.
+
+Remaining checks:
+1. Confirm GitHub Actions starts both jobs.
+2. Fix any compiler, Gradle, or packaging errors from their logs.
+3. Install and launch the APK on a physical Android device.
+4. Verify pause/resume, rotation/resize, touch input, and graphics-context restoration.
 
 ## Known M0 limitations
 
 - Rendering is only a clear-screen test.
 - Android pause/resume and graphics-context recreation still need dedicated handling and device testing.
 - Input is currently limited to quit/window-close and Escape on desktop.
-- No CI build has run yet; local toolchains are required to verify compiler and SDK compatibility.
+- No successful CI build or device launch is claimed yet.
