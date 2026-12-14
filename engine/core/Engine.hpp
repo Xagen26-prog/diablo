@@ -19,6 +19,11 @@ private:
     SpriteAtlas spriteAtlas_;
     SpriteRenderer spriteRenderer_;
     bool running_ = true;
-    float elapsedSeconds_ = 0.0F;\n    float playerX_ = 0.0F;\n    float playerY_ = -0.48F;\n    float cameraX_ = 0.0F;\n    float cameraY_ = 0.0F;\n    bool playerMoving_ = false;
+    float elapsedSeconds_ = 0.0F;
+    float playerX_ = 0.0F;
+    float playerY_ = -0.48F;
+    float cameraX_ = 0.0F;
+    float cameraY_ = 0.0F;
+    bool playerMoving_ = false;
 };
 }
