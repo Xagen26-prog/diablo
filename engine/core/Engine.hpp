@@ -15,5 +15,6 @@ private:
     SdlPlatform platform_;
     ForestScene forestScene_;
     bool running_ = true;
+    float elapsedSeconds_ = 0.0F;
 };
 }
