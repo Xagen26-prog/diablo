@@ -23,6 +23,8 @@ int Engine::Run() {
     }
     if (!spriteAtlas_.Load(atlasPath.string())) {
         Log(LogLevel::Warning, "Sprite atlas is not available; continuing with fallback scene.");
+    } else if (!spriteRenderer_.Initialize(spriteAtlas_)) {
+        Log(LogLevel::Warning, "GPU sprite renderer initialization failed; continuing with fallback scene.");
     }
     if (basePath) SDL_free(basePath);
 #else
@@ -31,6 +33,7 @@ int Engine::Run() {
 
     if (!forestScene_.Initialize()) {
         Log(LogLevel::Error, "Forest scene renderer initialization failed.");
+        spriteRenderer_.Shutdown();
         spriteAtlas_.Unload();
         platform_.Shutdown();
         return 2;
@@ -54,6 +57,7 @@ int Engine::Run() {
     }
 
     forestScene_.Shutdown();
+    spriteRenderer_.Shutdown();
     spriteAtlas_.Unload();
     platform_.Shutdown();
     Log(LogLevel::Info, "Ashen Engine stopped cleanly.");
@@ -69,5 +73,11 @@ void Engine::Render() {
     int height = 0;
     SDL_GetWindowSizeInPixels(platform_.Window(), &width, &height);
     forestScene_.Render(width, height, elapsedSeconds_);
+    // First atlas-backed props: three tree variants and forest undergrowth.
+    spriteRenderer_.DrawCell(0, 0, -0.92F, 0.02F, 0.34F, 0.50F);
+    spriteRenderer_.DrawCell(1, 0, -0.48F, 0.18F, 0.30F, 0.44F);
+    spriteRenderer_.DrawCell(2, 0, 0.48F, 0.10F, 0.34F, 0.50F);
+    spriteRenderer_.DrawCell(0, 1, -0.12F, -0.72F, 0.22F, 0.20F);
+    spriteRenderer_.DrawCell(2, 1, 0.18F, -0.76F, 0.20F, 0.18F);
 }
 }
