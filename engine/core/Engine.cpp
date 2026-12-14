@@ -1,10 +1,11 @@
 #include "core/Engine.hpp"
 #include "core/Log.hpp"
+#include "render/GlApi.hpp"
 
 namespace ashen {
 int Engine::Run() {
     if (!platform_.Initialize()) return 1;
-    if (!forestScene_.Initialize()) {
+    if (!gl::LoadFunctions()) {\n        Log(LogLevel::Error, "Failed to load required OpenGL functions.");\n        platform_.Shutdown();\n        return 2;\n    }\n    if (!forestScene_.Initialize()) {
         Log(LogLevel::Error, "Forest scene renderer initialization failed.");
         platform_.Shutdown();
         return 2;
