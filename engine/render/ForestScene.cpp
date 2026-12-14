@@ -2,6 +2,7 @@
 #include "render/GlApi.hpp"
 
 #include <vector>
+#include <cmath>
 
 #if defined(ASHEN_PLATFORM_ANDROID)
 #include <GLES3/gl3.h>
@@ -14,13 +15,14 @@ namespace {
 struct Vertex {
     float x, y;
     float r, g, b;
+    float sway = 0.0F;
 };
 
 void Triangle(std::vector<Vertex>& out, float ax, float ay, float bx, float by,
-              float cx, float cy, float r, float g, float b) {
-    out.push_back({ax, ay, r, g, b});
-    out.push_back({bx, by, r, g, b});
-    out.push_back({cx, cy, r, g, b});
+              float cx, float cy, float r, float g, float b, float sway = 0.0F) {
+    out.push_back({ax, ay, r, g, b, sway});
+    out.push_back({bx, by, r, g, b, sway});
+    out.push_back({cx, cy, r, g, b, sway});
 }
 
 void Quad(std::vector<Vertex>& out, float x, float y, float w, float h,
@@ -35,19 +37,28 @@ void Diamond(std::vector<Vertex>& out, float x, float y, float rx, float ry,
     Triangle(out, x, y + ry, x, y - ry, x - rx, y, r, g, b);
 }
 
+void LeafBlob(std::vector<Vertex>& out, float x, float y, float rx, float ry,
+              float r, float g, float b) {
+    constexpr int segments = 12;
+    for (int i = 0; i < segments; ++i) {
+        const float a0 = 6.2831853F * static_cast<float>(i) / segments;
+        const float a1 = 6.2831853F * static_cast<float>(i + 1) / segments;
+        Triangle(out, x, y, x + std::cos(a0) * rx, y + std::sin(a0) * ry,
+                 x + std::cos(a1) * rx, y + std::sin(a1) * ry, r, g, b, 1.0F);
+    }
+}
+
 void Tree(std::vector<Vertex>& out, float x, float y, float s) {
-    // Trunk and a soft ground shadow.
-    Diamond(out, x, y - 0.015F * s, 0.055F * s, 0.022F * s, 0.035F, 0.075F, 0.045F);
-    Quad(out, x - 0.012F * s, y, 0.024F * s, 0.12F * s, 0.29F, 0.16F, 0.085F);
-    // Three overlapping foliage layers create a readable 2.5D silhouette.
-    Triangle(out, x - 0.105F * s, y + 0.07F * s, x + 0.105F * s, y + 0.07F * s,
-             x, y + 0.34F * s, 0.075F, 0.25F, 0.12F);
-    Triangle(out, x - 0.085F * s, y + 0.17F * s, x + 0.085F * s, y + 0.17F * s,
-             x, y + 0.43F * s, 0.10F, 0.34F, 0.15F);
-    Triangle(out, x - 0.058F * s, y + 0.27F * s, x + 0.058F * s, y + 0.27F * s,
-             x, y + 0.51F * s, 0.16F, 0.43F, 0.19F);
-    Triangle(out, x - 0.065F * s, y + 0.22F * s, x - 0.015F * s, y + 0.26F * s,
-             x - 0.035F * s, y + 0.34F * s, 0.22F, 0.49F, 0.22F);
+    Diamond(out, x, y - 0.015F * s, 0.075F * s, 0.025F * s, 0.025F, 0.055F, 0.035F);
+    Quad(out, x - 0.018F * s, y, 0.036F * s, 0.19F * s, 0.27F, 0.13F, 0.065F);
+    Quad(out, x - 0.055F * s, y + 0.105F * s, 0.055F * s, 0.018F * s, 0.31F, 0.16F, 0.075F);
+    Quad(out, x + 0.012F * s, y + 0.145F * s, 0.050F * s, 0.016F * s, 0.31F, 0.16F, 0.075F);
+    LeafBlob(out, x, y + 0.29F * s, 0.105F * s, 0.13F * s, 0.045F, 0.18F, 0.085F);
+    LeafBlob(out, x - 0.075F * s, y + 0.24F * s, 0.080F * s, 0.095F * s, 0.065F, 0.25F, 0.105F);
+    LeafBlob(out, x + 0.075F * s, y + 0.25F * s, 0.082F * s, 0.10F * s, 0.075F, 0.28F, 0.115F);
+    LeafBlob(out, x - 0.025F * s, y + 0.39F * s, 0.085F * s, 0.105F * s, 0.10F, 0.34F, 0.13F);
+    LeafBlob(out, x + 0.035F * s, y + 0.34F * s, 0.082F * s, 0.095F * s, 0.12F, 0.38F, 0.15F);
+    LeafBlob(out, x - 0.045F * s, y + 0.31F * s, 0.025F * s, 0.035F * s, 0.18F, 0.43F, 0.18F);
 }
 
 GLuint Compile(GLenum type, const char* source) {
@@ -69,7 +80,9 @@ bool ForestScene::Initialize() {
     const char* vertexSource =
         "#version 300 es\nprecision highp float;\n"
         "layout(location=0) in vec2 aPosition; layout(location=1) in vec3 aColor; "
-        "out vec3 vColor; void main(){ gl_Position=vec4(aPosition,0.0,1.0); vColor=aColor; }";
+        "layout(location=2) in float aSway; uniform float uTime; out vec3 vColor; "
+        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.35 + p.y*7.0)*0.008*aSway; "
+        "gl_Position=vec4(p,0.0,1.0); vColor=aColor; }";
     const char* fragmentSource =
         "#version 300 es\nprecision highp float;\n"
         "in vec3 vColor; out vec4 color; void main(){ color=vec4(vColor,1.0); }";
@@ -77,7 +90,9 @@ bool ForestScene::Initialize() {
     const char* vertexSource =
         "#version 330 core\n"
         "layout(location=0) in vec2 aPosition; layout(location=1) in vec3 aColor; "
-        "out vec3 vColor; void main(){ gl_Position=vec4(aPosition,0.0,1.0); vColor=aColor; }";
+        "layout(location=2) in float aSway; uniform float uTime; out vec3 vColor; "
+        "void main(){ vec2 p=aPosition; p.x += sin(uTime*1.35 + p.y*7.0)*0.008*aSway; "
+        "gl_Position=vec4(p,0.0,1.0); vColor=aColor; }";
     const char* fragmentSource =
         "#version 330 core\n"
         "in vec3 vColor; out vec4 color; void main(){ color=vec4(vColor,1.0); }";
@@ -160,16 +175,21 @@ bool ForestScene::Initialize() {
     glEnableVertexAttribArray(1);
     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
                           reinterpret_cast<void*>(sizeof(float) * 2));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                          reinterpret_cast<void*>(sizeof(float) * 5));
     glBindVertexArray(0);
     return glGetError() == GL_NO_ERROR;
 }
 
-void ForestScene::Render(int width, int height) {
+void ForestScene::Render(int width, int height, float timeSeconds) {
     if (!program_ || !vertexArray_) return;
     glViewport(0, 0, width, height);
     glClearColor(0.055F, 0.105F, 0.07F, 1.0F);
     glClear(GL_COLOR_BUFFER_BIT);
     glUseProgram(program_);
+    const GLint timeLocation = glGetUniformLocation(program_, "uTime");
+    if (timeLocation >= 0) glUniform1f(timeLocation, timeSeconds);
     glBindVertexArray(vertexArray_);
     glDrawArrays(GL_TRIANGLES, 0, vertexCount_);
     glBindVertexArray(0);
