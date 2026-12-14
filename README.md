@@ -1,27 +1,29 @@
-# Diablo Mobile — prototype 0.1
+# Ashen Realms — Ashen Engine
 
-A portrait 2D isometric-style action RPG prototype made with Godot 4.7.2.
+A custom C++20 2.5D action-RPG engine targeting **Android and Windows**.
 
-## Current prototype
-- Portrait 720×1280 layout.
-- Touch joystick on the lower-left.
-- Attack button on the lower-right.
-- Enemies chase the player.
-- Tap attack to hit the nearest enemy in range.
-- Defeated enemies drop experience orbs.
-- Level-up increases maximum health.
-- Keyboard controls for desktop testing: WASD / arrows, Space to attack.
+This repository is moving from the earlier Godot prototype toward a purpose-built engine. The old prototype is not being treated as the foundation of the new runtime.
 
-## Open in Godot
-1. Download and extract this repository.
-2. Open Godot 4.7.2.
-3. Import `project.godot`.
-4. Press F6 or F5 to run.
+## Engine direction
 
-## GitHub
-Create a new repository, upload the contents of this folder (not the ZIP file itself), then push to the `main` branch.
+- C++20 and CMake.
+- SDL3 for platform services (window/activity lifecycle, input, timing, audio access).
+- Engine-owned sprite renderer: OpenGL 3.3 Core on Windows and OpenGL ES 3.0 on Android.
+- Isometric-style 2.5D world with ground-point depth sorting, height layers, camera, and large map chunks.
+- Data-driven maps, sprites, animation, enemies, items, and UI.
 
-The Android export workflow is included in `.github/workflows/android-apk.yml`. It is a starting CI workflow; Android export requires Godot export templates plus a correctly configured Android SDK/JDK. If the workflow fails, open the Actions log and share the first error so it can be corrected.
+SDL3 is a platform library, not the game engine. Rendering, world, animation, collision, UI, and gameplay systems are designed as Ashen Engine modules.
 
-## Important
-This is an early playable prototype with placeholder shapes, not a finished Diablo-like game. Art, animation, sound, inventory, equipment, skills, quests, save system, and larger maps will be added in later versions.
+## Current status
+
+**Design phase.** The architecture baseline is in [docs/ASHEN_ENGINE_ARCHITECTURE.md](docs/ASHEN_ENGINE_ARCHITECTURE.md). No playable engine build is claimed yet.
+
+## Development milestones
+
+1. **M0 — Foundation:** Windows and Android app startup, graphics context lifecycle, game loop, logging, and input.
+2. **M1 — 2.5D renderer:** sprite atlas, camera, isometric projection, depth sorting, map tiles, and debug overlays.
+3. **M2 — Vertical slice:** player movement, collision, touch controls, one enemy, combat, and drops.
+4. **M3 — RPG systems:** inventory, equipment, skills, progression, and save/load.
+5. **M4 — Visual upgrade:** skeletal animation, lighting, particles, moving foliage, and map streaming.
+
+The first priority is a reliable M0 on both platforms. Gameplay and visual complexity come only after the startup and lifecycle tests pass.
