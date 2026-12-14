@@ -4,7 +4,8 @@
 
 #include <algorithm>
 #include <array>
-#include <filesystem>\n#include <cmath>
+#include <filesystem>
+#include <cmath>
 
 namespace ashen {
 int Engine::Run() {
@@ -94,7 +95,9 @@ void Engine::Render() {
     int width = 0;
     int height = 0;
     SDL_GetWindowSizeInPixels(platform_.Window(), &width, &height);
-    constexpr float cameraZoom = 1.0F;\n    forestScene_.Render(width, height, elapsedSeconds_, cameraX_, cameraY_, cameraZoom);\n    spriteRenderer_.SetCamera(cameraX_, cameraY_, cameraZoom);
+    constexpr float cameraZoom = 1.0F;
+    forestScene_.Render(width, height, elapsedSeconds_, cameraX_, cameraY_, cameraZoom);
+    spriteRenderer_.SetCamera(cameraX_, cameraY_, cameraZoom);
     // Temporary screen-space forest props. Draw far objects first and
     // near objects last, using their ground-contact Y as the depth key.
     struct ForestProp {
