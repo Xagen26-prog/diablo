@@ -1,6 +1,7 @@
 #pragma once
 
 #include "platform/SdlPlatform.hpp"
+#include "render/ForestScene.hpp"
 
 namespace ashen {
 class Engine final {
@@ -12,6 +13,7 @@ private:
     void Render();
 
     SdlPlatform platform_;
+    ForestScene forestScene_;
     bool running_ = true;
 };
 }
