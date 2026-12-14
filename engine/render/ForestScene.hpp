@@ -6,7 +6,7 @@ namespace ashen {
 class ForestScene final {
 public:
     bool Initialize();
-    void Render(int width, int height, float timeSeconds);
+    void Render(int width, int height, float timeSeconds, float cameraX, float cameraY, float zoom);
     void Shutdown();
 
 private:
