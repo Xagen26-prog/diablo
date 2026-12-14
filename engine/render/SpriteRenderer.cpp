@@ -104,7 +104,13 @@ bool SpriteRenderer::Initialize(const SpriteAtlas& atlas) {
     return glGetError() == GL_NO_ERROR;
 }
 
-void SpriteRenderer::SetCamera(float x, float y, float zoom) {\n    cameraX_ = x;\n    cameraY_ = y;\n    zoom_ = zoom;\n}\n\nvoid SpriteRenderer::DrawCell(int column, int row, float x, float y,
+void SpriteRenderer::SetCamera(float x, float y, float zoom) {
+    cameraX_ = x;
+    cameraY_ = y;
+    zoom_ = zoom;
+}
+
+void SpriteRenderer::DrawCell(int column, int row, float x, float y,
                               float width, float height) {
     if (!program_ || !texture_ || column < 0 || column >= 3 || row < 0 || row >= 6)
         return;
