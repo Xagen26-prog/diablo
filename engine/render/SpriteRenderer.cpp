@@ -32,7 +32,8 @@ bool SpriteRenderer::Initialize(const SpriteAtlas& atlas) {
     const char* vertexSource =
         "#version 300 es\nprecision highp float; layout(location=0) in vec2 aPos; "
         "layout(location=1) in vec2 aUv; out vec2 vUv; "
-        "void main(){ gl_Position=vec4(aPos,0.0,1.0); vUv=aUv; }";
+        "uniform float uCameraX; uniform float uCameraY; uniform float uZoom; "
+        "void main(){ vec2 p=(aPos-vec2(uCameraX,uCameraY))*uZoom; gl_Position=vec4(p,0.0,1.0); vUv=aUv; }";
     const char* fragmentSource =
         "#version 300 es\nprecision highp float; in vec2 vUv; uniform sampler2D uAtlas; "
         "out vec4 color; void main(){ color=texture(uAtlas,vUv); }";
@@ -102,7 +103,7 @@ bool SpriteRenderer::Initialize(const SpriteAtlas& atlas) {
     return glGetError() == GL_NO_ERROR;
 }
 
-void SpriteRenderer::DrawCell(int column, int row, float x, float y,
+void SpriteRenderer::SetCamera(float x, float y, float zoom) {\n    cameraX_ = x;\n    cameraY_ = y;\n    zoom_ = zoom;\n}\n\nvoid SpriteRenderer::DrawCell(int column, int row, float x, float y,
                               float width, float height) {
     if (!program_ || !texture_ || column < 0 || column >= 3 || row < 0 || row >= 6)
         return;
