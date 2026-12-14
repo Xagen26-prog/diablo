@@ -40,13 +40,13 @@ int Engine::Run() {
 }
 
 void Engine::Update(const double deltaSeconds) {
-    (void)deltaSeconds;
+    elapsedSeconds_ += static_cast<float>(deltaSeconds);
 }
 
 void Engine::Render() {
     int width = 0;
     int height = 0;
     SDL_GetWindowSizeInPixels(platform_.Window(), &width, &height);
-    forestScene_.Render(width, height);
+    forestScene_.Render(width, height, elapsedSeconds_);
 }
 }
