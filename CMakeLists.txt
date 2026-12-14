@@ -43,6 +43,7 @@ endif()
 set(ASHEN_ENGINE_SOURCES
     engine/core/Engine.cpp
     engine/render/ForestScene.cpp
+    engine/render/GlApi.cpp
     engine/core/Log.cpp
     engine/platform/SdlPlatform.cpp
 )
