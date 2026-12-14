@@ -110,7 +110,8 @@ void Engine::Render() {
         {1, 0, -0.48F,  0.18F, 0.30F, 0.44F},
         {2, 0,  0.48F,  0.10F, 0.34F, 0.50F},
         {0, 1, -0.12F, -0.72F, 0.22F, 0.20F},
-        {2, 1,  0.18F, -0.76F, 0.20F, 0.18F}
+        {2, 1,  0.18F, -0.76F, 0.20F, 0.18F},
+        {playerMoving_ ? 1 : 0, 4, playerX_ - 0.105F, playerY_ - 0.20F, 0.21F, 0.27F}
     }};
     std::stable_sort(props.begin(), props.end(),
         [](const ForestProp& a, const ForestProp& b) {
